@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RO 倖存者裝備與卡片配置</title>
+<meta name="description" content="RO 倖存者（HANS 服）的裝備與卡片配置工具：選裝備、插卡片，即時計算 GS 與能力總和，可用代碼分享。玩家自製，非官方。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1e21);--ink:light-dark(#10292d,#e6f3f2);--mut:light-dark(#4d666a,#9dbbbb);--line:light-dark(#cfdedd,#244348);--soft:light-dark(#edf5f3,#12292d);--sky:light-dark(#17626d,#0c3b43);--sky2:light-dark(#3d918f,#14525a);--hot:light-dark(#c93a4b,#ff8290);--hotink:light-dark(#fff,#2a070c);--on:#f4fbfa;--good:light-dark(#0c6f5b,#6fd8bb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"LXGW WenKai TC","Noto Sans TC",serif;line-height:1.15;margin:0;font-weight:700}h2{font-size:26px}h3{font-size:19px}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn,select,input,textarea{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px}
+.btn:hover{background:var(--soft)}.btn.go{background:var(--hot);color:var(--hotink);border-color:transparent;font-weight:700}.btn:disabled{opacity:.45;cursor:default}
+select,input{width:100%}label{font-size:14px;color:var(--mut);display:grid;gap:3px}label select,label input{color:var(--ink);font-size:16px}
+.mut{color:var(--mut);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wrap{max-width:1600px;margin:auto;padding-inline:16px}
+/* 版面 */
+.stage{background:linear-gradient(var(--sky),var(--sky2));color:var(--on)}.stage :focus-visible{outline-color:#ffc2c9}
+header{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;padding-block:16px 8px}header h1{font-size:32px;flex:1 1 auto}
+header select{width:auto;background:#fff;color:#10292d}
+header .btn{background:#ffffff1f;border-color:#ffffff66;color:var(--on)}header .btn:hover{background:#ffffff38}
+#bw{container-type:inline-size;padding-block:10px 16px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.72fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.side{display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.slot{flex:1 0 auto;padding:8px 10px 10px;border-radius:12px;background:#ffffff1c;border:1px solid #ffffff45}
+.mid{display:flex;flex-direction:column;gap:10px}
+.fig{flex:1;min-height:300px;border-radius:12px;background:linear-gradient(#a9c6ee,#e9f2fd 72%,#bcd2ef);position:relative;overflow:hidden;color:#10292d}
+.fig p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+.shade{position:absolute;left:50%;top:73%;width:min(56%,210px);height:44px;transform:translateX(-50%);border-radius:50%;background:#4a6a9a40}
+.spr{position:absolute;left:50%;top:76%;width:0;height:0;transform-origin:0 0}.spr div{position:absolute;image-rendering:pixelated;background-repeat:no-repeat!important}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}.pick select{background:#fff;color:#10292d}
+.tot{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}.tot strong{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.gear{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:2px;border-radius:8px;line-height:1.3;min-height:60px}.gear:hover{background:#ffffff26}
+.gear small{font-size:13px;display:block}.gear b{font-size:16px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gear em{font-style:normal;font-size:13px;text-align:right}.gear em b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.gear.bad b{color:#ffc9ce}
+.gpic{width:42px;height:56px;object-fit:contain;background:#fff;border-radius:5px;display:block}.gpic.sm{image-rendering:pixelated}svg.ic{width:42px;height:42px;display:block}
+.holes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:7px}.holes .no{font-size:10px;overflow:hidden;padding:1px}
+#tip{position:fixed;z-index:5;width:220px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.4;pointer-events:none;box-shadow:0 8px 24px #04181c80}#tip b{display:block;font-size:16px;margin-top:8px}#tip[hidden]{display:none}
+.c{display:block;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;font-size:14px;line-height:1.3}
+.c b{display:block;margin-top:5px;font-weight:700}.c small{font-size:13px;display:block}
+.pic{display:block;width:100%;aspect-ratio:3/4;border-radius:4%/3%;background:#fff;box-shadow:0 3px 0 #0a2d3366;object-fit:cover;overflow:hidden}
+.c:hover .pic{outline:3px solid #fff}
+.no{display:grid;place-items:center;text-align:center;padding:4px;color:#4d666a;font-size:13px;line-height:1.3}
+.add{aspect-ratio:3/4;display:grid;place-items:center;border:2px dashed #ffffff8c;border-radius:6px;background:#ffffff14;font-size:18px}.c:hover .add{background:#ffffff33}
+.off{font-size:14px;padding:6px 2px}
+@container (max-width:940px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.mid{grid-column:1/-1;order:-1;display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:center}.fig{grid-row:1/3;height:270px;min-height:0}.tot{align-self:end}.pick{align-self:start;grid-template-columns:minmax(0,1fr)}}
+@container (max-width:640px){.board{grid-template-columns:minmax(0,1fr);gap:10px}.side{display:contents}.slot{order:var(--o)}.mid{grid-template-columns:minmax(0,1fr) 150px}.fig{height:210px}.tot strong{font-size:30px}.holes{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;padding-bottom:28px}@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){header h1{flex-basis:100%;font-size:28px}header select{flex:1 1 150px}}
+/* 總和 */
+.sum{background:var(--bg);color:var(--ink);border-radius:14px;padding:16px}.sum h2+p{margin:4px 0 10px}.sum :focus-visible{outline-color:var(--hot)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 24px;align-items:start}.stats>p{grid-column:1/-1}.stats details{border-top:1px solid var(--line)}.stats summary{display:flex;gap:8px;min-height:40px;align-items:center;cursor:pointer;list-style:none}.stats summary::-webkit-details-marker{display:none}.stats summary span{flex:1}.stats summary b{font-variant-numeric:tabular-nums;font-size:18px}
+.stats ul{margin:0 0 10px;padding-left:18px;font-size:14px;color:var(--mut)}
+#cbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px;margin-top:10px}.cb{border-top:1px solid var(--line);padding-block:10px;font-size:15px}.cb h3{display:flex;gap:8px;justify-content:space-between;margin-bottom:3px}.cb h3 span{white-space:nowrap}.ok{color:var(--good);font-weight:700}
+.band{padding-block:34px}.band.s{background:var(--soft)}
+.ab{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px 24px;margin-top:16px}.ab>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;font-size:15px}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:0 28px;margin-top:12px;align-items:start}.all details{border-top:1px solid var(--line)}.all summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer}.all summary b{flex:1}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 8px;padding-block:12px 18px}.mem .c{font-size:13px}.mem .has b{color:var(--good)}
+.saves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-block:12px}textarea{width:100%;min-height:90px;overflow-wrap:anywhere;font-size:16px}
+.sv{display:flex;gap:8px;border-top:1px solid var(--line);padding-block:8px;align-items:center;flex-wrap:wrap}.sv b{flex:1 1 140px}
+@media(max-width:760px){.saves{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding-block:20px 40px;font-size:14px;color:var(--mut)}footer p{max-width:80ch;margin-bottom:8px}a{color:var(--hot)}
+.ot{border-block:1px solid var(--line);margin-bottom:12px}.ot summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}.ot .g2{margin-bottom:8px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cb ul{margin:4px 0 0;padding-left:20px;font-size:14px;color:var(--mut)}.cb li.on{color:var(--ink);font-weight:500}
+.wsets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 24px;margin-top:12px}.wsets>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding-block:9px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{min-height:44px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut)}.tabs button[aria-selected=true]{border-color:var(--hot);color:var(--ink);font-weight:700}
+#pane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 20px;display:flex;flex-direction:column;gap:12px}#pane>*{flex:none}
+.it.g{grid-template-columns:48px minmax(0,1fr) auto}.it.g .gpic{width:48px;height:64px}.it.on{background:var(--soft)}.it em{font-style:normal;font-weight:700;color:var(--hot);white-space:nowrap}
+/* 選卡視窗 */
+dialog{width:min(1120px,96vw);height:92vh;height:92dvh;max-width:none;max-height:none;border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#04181cb3}
+.dh{padding:14px 16px 12px;display:grid;gap:10px;border-bottom:1px solid var(--line)}.dh .top{display:flex;gap:10px;align-items:center}.dh .top h2{flex:1}
+.strip{display:flex;gap:6px;padding:3px;overflow-x:auto}.strip button{flex:0 0 48px;padding:0;border:0;background:none;border-radius:5px}.strip .pic{box-shadow:none;border:1px solid var(--line)}.strip .add{border-color:var(--mut);font-size:16px;color:var(--mut)}.strip [aria-pressed=true]{outline:3px solid var(--hot);outline-offset:0}
+.now{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--soft);border-radius:10px;padding:12px;margin-bottom:14px;font-size:15px}.now .row{margin-top:8px}.now select{width:auto}
+.fil{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px}
+#dl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 20px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:4px 16px}
+.it{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;text-align:left;background:none;border:0;border-radius:10px;padding:8px;align-items:start;font-size:14px;line-height:1.45}.it:hover{background:var(--soft)}.it b{display:block;font-size:17px;line-height:1.3}.it span span{display:block}.it .pic{box-shadow:none}
+#more{margin-top:14px;width:100%}
+@media(max-width:700px){dialog{width:100vw;height:100vh;height:100dvh;border-radius:0}.fil{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fil label:first-child{grid-column:1/-1}.fil select{padding-inline:6px}.dh{padding:10px 16px}.strip button{flex-basis:36px}.now{grid-template-columns:72px minmax(0,1fr)}.it{grid-template-columns:84px minmax(0,1fr)}}
+@media(max-height:560px){dialog[open]{display:block;overflow-y:auto}#dl{overflow:visible}}
+</style></head><body>
+<div class="stage"><div class="wrap">
+<header><h1>RO 倖存者裝備與卡片配置</h1>
+<select id="mode" aria-label="武器類型"><option value="0">單手武器＋盾牌</option><option value="1">雙手武器</option><option value="2">雙持（刺客系）</option></select>
+<button class="btn" id="undo">復原</button><button class="btn" id="clear">全部清空</button></header>
+<p id="note" aria-live="polite">資料讀取中…</p>
+<div id="bw"><div class="board"><div class="side" id="L"></div><div class="mid"><div class="fig" id="fig"></div><div class="tot"><span>GS（戰力）</span><strong id="gs">0</strong></div><div class="pick"><select id="job" aria-label="職業"></select><select id="sex" aria-label="性別"><option value="m">男</option><option value="f">女</option></select></div></div><div class="side" id="R"></div></div></div>
+<div class="res"><section class="sum"><h2>能力總和</h2><p class="mut" id="gsn"></p><details class="ot" id="ot"><summary>寵物、圖鑑、傭兵，跟遊戲核對</summary><div class="g2"><label>寵物<select id="pt"></select></label><label>親密度<select id="pl"><option value="0">中立（×0.5）</option><option value="1">友好（×0.75）</option><option value="2">忠誠（×1）</option></select></label><label>寵物周目<select id="pp"></select></label><label>寵物飾品<select id="pa"><option value="0">沒戴</option><option value="1">有戴（×1.5）</option></select></label><label>套裝圖鑑的戰力加成 %<input id="xc" type="number" inputmode="decimal" step="any" min="0" max="10"></label><label>傭兵計入的戰力<input id="xm" type="number" inputmode="numeric" min="0"></label><label>遊戲顯示的戰力<input id="xr" type="number" inputmode="numeric" min="0"></label></div><p id="xd" class="mut" style="margin-bottom:10px" aria-live="polite"></p></details><p class="mut" style="margin-bottom:8px">點任一項可看是哪件裝備、哪張卡提供的。</p><div class="stats" id="stats"></div></section><section class="sum" id="cs"></section></div>
+</div></div>
+<main>
+<section class="band"><div class="wrap"><h2>卡片特殊能力</h2><div class="ab" id="ab"></div></div></section>
+<section class="band s"><div class="wrap"><h2>直接穿上整套裝備</h2><p class="mut" style="margin-top:4px">會換掉對應部位的裝備，已插的卡片保留。</p><div class="wsets" id="wsets"></div></div></section>
+<section class="band"><div class="wrap"><h2>全部卡片組合</h2><p class="mut" style="margin-top:4px">展開可看成員，點卡片就能選部位插上。</p><div class="all" id="all"></div></div></section>
+<section class="band s"><div class="wrap saves"><div><h2>我的配置</h2><div class="in"><input id="nm" maxlength="30" placeholder="幫這套取名" aria-label="配置名稱"><button class="btn go" id="save">儲存</button></div><p id="sm" class="mut" aria-live="polite"></p><div id="svs"></div></div>
+<div><h2>分享代碼</h2><p class="mut" style="margin-block:4px 10px">複製給朋友，或貼上別人的代碼載入。</p><textarea id="code" aria-label="配置代碼" spellcheck="false"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="copy">複製目前配置</button><button class="btn" id="load">載入代碼</button><span id="cm" class="mut" aria-live="polite"></span></div></div></div></section>
+</main>
+<footer><div class="wrap"><p>資料來源：<a href="https://hans-ro-fanwiki.github.io/">RO 倖存者｜HANS 粉絲維基</a>與遊戲官網的公開程式（2026-12-23）。卡片圖與人物圖都直接連遊戲官網顯示，需要連網。</p>
+<p>這是玩家自製的非官方工具，不營利。遊戲圖片、名稱與資料的權利屬於原作 RO Survivors（Reven4nt）與 HANS 伺服器，權利人如有意見會配合修改或下架。</p>
+<p>孔數是打孔器打到滿的上限。卡片縮小後不顯示卡名，滑鼠移上去或點開就看得到。單手武器與盾牌的卡片數值 ×1.3，雙手與雙持的武器沒有這個加成。同一張卡重複插時數值直接相加。</p>
+<p>GS 照遊戲程式的算法：裝備基礎值、品質、精煉、升星、詞綴、卡片、雙手／單手／盾牌加成、寵物。套裝效果在遊戲裡本來就不算進 GS。圖鑑、傭兵、屬性鍛造的加成由遊戲伺服器決定，要照遊戲顯示的數字填。</p>
+<p>能力總和計入裝備、卡片、裝備套裝與寵物，不含角色本身的素質與天賦。卡片特殊能力與卡片組合是觸發型效果，只列說明，沒有算進總和。</p></div></footer>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div class="top"><h2 id="dt"></h2><button class="btn" id="close">完成</button></div><div class="strip" id="strip"></div>
+<div class="fil"><label>搜尋<input id="q" placeholder="卡名、效果或怪物地點"></label><label>卡片版本<select id="cv"></select></label><label>能力<select id="cst"></select></label><label>階級<select id="rk"><option value="">全部</option><option value="no">一般</option><option value="mi">小王</option><option value="mv">MVP</option></select></label></div></div>
+<div id="dl"><div id="now"></div><div id="ls"></div></div></dialog>
+<dialog id="gd" aria-labelledby="gt"><div class="dh"><div class="top"><span id="gp"></span><div style="flex:1"><h2 id="gt"></h2><p class="mut" id="gsub"></p></div><button class="btn" id="goff">卸下</button><button class="btn" id="gclose">完成</button></div><div class="tabs" role="tablist"><button role="tab" id="t0">換裝備</button><button role="tab" id="t1">強化與詞綴</button></div></div><div id="pane"></div></dialog>
+<div id="tip" hidden></div>
+<script type="application/json" id="d-items">@@ITEMS@@</script>
+<script type="application/json" id="d-gsets">@@GSETS@@</script>
+<script type="application/json" id="d-pets">@@PETS@@</script>
+<script type="application/json" id="d-cards">@@CARDS@@</script>
+<script type="application/json" id="d-sets">@@SETS@@</script>
+<script type="application/json" id="d-spr">@@SPR@@</script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- 規則常數（跟紙娃娃配裝同一套） ---------- */
+@@CONST@@
+const RK={no:'一般',mi:'小王',mv:'MVP'}, CIMG=IMG+'cards/';
+const SLOTS={head_top:'頭上',head_mid:'頭中',head_low:'頭下',weapon:'武器',shield:'盾牌',off:'副手武器',armor:'身體',garment:'披肩',shoes:'鞋子',acc1:'飾品 1',acc2:'飾品 2'};
+const LEFT=['head_top','head_mid','armor','garment','acc1'], RIGHT=['head_low','weapon','shield','off','shoes','acc2'];
+const kind=s=>s.startsWith('head')?'head':s.startsWith('acc')?'acc':s==='off'?'weapon':s;
+/* 裝備存在 S.eq，卡片存在 S.c。單手與雙手武器各記一件（weapon／weapon2），切換武器類型時不會弄丟 */
+const EK=['head_top','head_mid','head_low','weapon','weapon2','shield','off','armor','garment','shoes','acc1','acc2'], gk=s=>s==='weapon'&&S.m===1?'weapon2':s;
+const gear=s=>live(s)?S.eq[gk(s)]||null:null, gi=s=>{const e=gear(s);return e&&I.get(e.i)}, esl=s=>s==='off'?'shield':s;
+const CAP=s=>s==='weapon'?8:s==='off'?6:s==='shield'?5:4, holes=s=>gi(s)?.st?0:s==='weapon'&&S.m!==1?6:CAP(s);
+const live=s=>s==='shield'?S.m===0:s==='off'?S.m===2:true, mul=s=>S.m===0&&(s==='weapon'||s==='shield')?1.3:1;
+/* ---------- 狀態 ---------- */
+const data=k=>JSON.parse($('d-'+k).textContent);
+const C=new Map(data('cards').map(([i,m,s,r,e,mu,a,src,rx,v,g])=>[i,{i,m:m.replace(/卡片$/,''),s,r,e,mu,a,src,rx,g,v:new Set(v)}])), CSETS=data('sets'), SETS=data('gsets');
+const I=new Map(data('items').map(([i,m,s,t,f,b,j,g,n,r,fg,src])=>[i,{i,m,s,t,f,b,j,g,n,r,st:fg.includes('s'),mag:fg.includes('m'),c5:fg.includes('5'),bd:fg.includes('b'),sec:fg.includes('x'),src}]));
+const PETS=new Map(data('pets').map(([i,m,a,b])=>[i,{i,m,a,b}]));
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+let S={m:0,job:'knight',sex:'m',eq:{},c:{}},Q={},tab=0,F={q:'',t:'',st:'',so:'gs'},hist=[],cur='weapon',hole=0,lim=40,saves=[],gone=null;const bad=new Set;
+@@ENGINE@@
+const at=(s,i)=>S.c[s]?.[i]||null, list=s=>Array.from({length:holes(s)},(_,i)=>at(s,i));
+const each=fn=>{for(const s in SLOTS)if(live(s))for(const x of list(s))if(x)fn(C.get(x[0]),x[1],s)};
+/* 指定版本這張卡沒有時，一般版本往下找最接近的；副本版本沒有就不列 */
+const pickVer=(c,w)=>c.v.has(w)?w:w>10?null:[...c.v].filter(v=>v<=w).pop()??null;
+/* Q：給算法用的現有裝備（含卡片），副手武器放在盾牌的位置 */
+function refresh(){Q={};for(const s in SLOTS){const e=gear(s);if(e)Q[esl(s)]={...e,c:list(s)}}}
+function calc(){refresh();const T={},by={},cls=CLS[S.job],add=(s,n,src)=>{const o=T[s]??={v:0,p:[]};o.v=s==='pickupRadius'?(1+o.v)*(1+n)-1:o.v+n;o.p.push([src,n])};let gi=0,g=0,loose=0;
+ for(const s in SLOTS){if(!live(s))continue;const e=Q[esl(s)],it=e&&I.get(e.i);if(it){for(const[k,n]of itemStats(it,e))add(k,n,it.m);by[s]=itemGS(it,e,cls,esl(s));gi+=by[s]}
+  for(const x of list(s))if(x){const c=C.get(x[0]);if(!it)loose++;for(const[k,n]of cfx(c,x[1],mul(s)))add(k,n,c.m+'・'+VER[x[1]])}}
+ const p=S.pet&&PETS.get(S.pet.id),x=S.ex||{};if(p){for(const[s,n]of p.b)add(s,INT.has(s)?Math.round(n*petMul(S.pet)):n*petMul(S.pet),'寵物 '+p.m);g=petGS(S.pet,cls)}
+ const mid=x.cdx>0?Math.floor(Math.round(gi+g)*(1+x.cdx/100)):gi+g;
+ for(const[s,n]of setHits())for(const[k,b]of s.b)if(n>=k)for(const[t,y]of b)add(t,y,s.n+' '+k+' 件');
+ if(T.lifesteal)T.lifesteal.v=Math.min(.2,T.lifesteal.v);return{T,by,gi,g,loose,cdx:mid-gi-g,mer:x.mer||0,all:mid+(x.mer||0)}}
+const own=()=>{const o=new Map;each((c,v)=>o.set(c.i,Math.max(o.get(c.i)??0,v)));return o};
+const combo=(s,o)=>{const n=s.pairs?s.pairs.filter(p=>p.every(i=>o.has(i))).length:new Set(s.m.filter(i=>o.has(i)).map(i=>s.alias?.[i]||i)).size;return{n,u:s.pairs?'對':'張',on:s.t.filter(t=>n>=t&&(!s.need?.[t]||o.has(s.need[t])))}};
+/* ---------- 畫面 ---------- */
+const none=c=>`<span class="pic no">${esc(c.m)}</span>`;
+const pic=c=>bad.has(c.i)?none(c):`<img class="pic" alt="" loading="lazy" referrerpolicy="no-referrer" src="${CIMG+c.i}.png" data-n="${c.i}">`;
+const gpic=it=>bad.has('g'+it.i)?ico(ikey(it),it.i):`<img class="gpic" alt="" loading="lazy" referrerpolicy="no-referrer" src="${IMG}items/${SAME[it.i]||it.i}_art.png" data-f="${IMG}items/${SAME[it.i]||it.i}.png" data-n="${it.i}">`;
+/* 裝備大圖沒有就用小圖示，都讀不到才用自繪圖；卡片讀不到就顯示卡名 */
+document.addEventListener('error',e=>{const t=e.target,L=t.classList;if(!L||!t.dataset.n)return;const n=+t.dataset.n;if(L.contains('pic')){bad.add(n);t.outerHTML=none(C.get(n))}else if(L.contains('gpic')){if(t.dataset.f){t.src=t.dataset.f;delete t.dataset.f;L.add('sm')}else{bad.add('g'+n);t.outerHTML=ico(ikey(I.get(n)),n)}}},true);
+@@UI@@
+/* 只重畫有變動的部位，圖片就不會每次重新載入 */
+const seen={}, wrong=s=>{const it=gi(s);return it&&(!usable(it,S.job)||(s==='off'&&!offOk(it,S.job))||(it.g&&it.g!==S.sex))};
+function put(id,h){if(seen[id]===h)return;seen[id]=h;$(id).innerHTML=h}
+function drawBoard(){const ks=Object.keys(SLOTS).filter(s=>live(s)||(s==='shield'&&S.m===1)),key=ks.join();
+ if($('bw').dataset.k!==key){$('bw').dataset.k=key;for(const[id,a]of[['L',LEFT],['R',RIGHT]])$(id).innerHTML=a.filter(s=>ks.includes(s)).map(s=>`<section class="slot" id="s-${s}" style="--o:${ks.indexOf(s)}"></section>`).join('');ks.forEach(s=>delete seen['s-'+s])}
+ const{by}=R;for(const s of ks){const a=list(s),e=gear(s),it=gi(s),k=s==='off'?'weapon':s;
+  put('s-'+s,!live(s)?`<div class="gear">${ico('shield')}<span><small>${SLOTS[s]}</small>拿雙手武器時不能用盾牌</span></div>`:`<button class="gear${wrong(s)?' bad':''}" data-e="${s}">${it?gpic(it):ico(k==='weapon'?'sword':base(k))}<span><small>${SLOTS[s]}</small><b>${it?(e.r?'+'+e.r+' ':'')+esc(it.m):'選裝備'}</b>${it?`<small>${V(e.v).name}・${QN[e.q]}${e.s?'　★'+e.s:''}</small>`:''}</span>${it?`<em>GS<b>${by[s].toLocaleString()}</b></em>`:''}</button>${a.length?`<div class="holes">${a.map((x,i)=>{const c=x&&C.get(x[0]);return`<button class="c" data-s="${s}" data-h="${i}" aria-label="${SLOTS[s]}第 ${i+1} 孔，${c?esc(c.m)+'・'+VER[x[1]]:'選卡片'}">${c?pic(c):'<span class="add" aria-hidden="true">＋</span>'}</button>`}).join('')}</div>`:'<p class="off">這件裝備不能插卡。</p>'}`)}}
+/* 人物：官網原圖，頭跟身體分開兩張；原始檔只存色號，用 SVG 濾鏡換成該職業的顏色（跟紙娃娃配裝同一套） */
+const SPR=JSON.parse($('d-spr').textContent), PARTS='https://ro.hans-webgametw.com/assets/parts/', HAIR=[1,2,3,8,11], JL=JOBS.flatMap(x=>Object.keys(x[2])), sprBad=new Set, sprOk=new Set;
+{const h=document.createElement('div');h.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SPR).map(([k,r])=>`<filter id="pal-${k}" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0"/><feComponentTransfer>${[0,1,2].map(c=>`<feFunc${'RGB'[c]} type="discrete" tableValues="${Array.from({length:256},(_,i)=>(parseInt(r.p.substr(i*6+c*2,2),16)/255).toFixed(4)).join(' ')}"/>`).join('')}</feComponentTransfer></filter>`).join('')}</svg>`;document.body.append(h)}
+function fitSpr(){const b=$('fig').querySelector('.spr');if(b)b.style.transform=`scale(${Math.max(1,Math.min(5,Math.floor(Math.min($('fig').clientWidth/92,$('fig').clientHeight*.8/100)*4)/4))})`}
+function sprLoad(i){if(sprOk.has(i)||sprBad.has(i))return;const m=new Image;m.referrerPolicy='no-referrer';m.onload=()=>sprOk.add(i);m.onerror=()=>{sprBad.add(i);drawFig()};m.src=PARTS+i}
+function drawFig(){const jn=JOBS.map(x=>x[2][S.job]).find(Boolean),hk='head_'+S.sex+HAIR[JL.indexOf(S.job)%5],b=SPR[S.job+'_'+S.sex],h=SPR[hk];$('job').value=S.job;$('sex').value=S.sex;
+ if(!b||sprBad.has(b.i)||sprBad.has(h.i)){put('fig',`<p>${esc(jn)}<br>人物圖讀不到，請確認有連網。</p>`);return}sprLoad(b.i);sprLoad(h.i);
+ const part=(k,r,x,y)=>{const[fx,fy,w,hh,ox,oy,,mi]=r.f;return`<div style="left:${x-ox}px;top:${y-oy}px;width:${w}px;height:${hh}px;${mi?'transform:scaleX(-1);':''}background:url(${PARTS+r.i}) -${fx}px -${fy}px;filter:url(#pal-${k})"></div>`};
+ put('fig',`<div class="shade"></div><div class="spr" role="img" aria-label="${esc(jn)}的遊戲角色圖">${part(S.job+'_'+S.sex,b,0,0)}${part(hk,h,b.a[0]-h.a[0],b.a[1]-h.a[1])}</div>`);fitSpr()}
+function drawSum(){const{T,gi,g,cdx,mer,all,loose}=R,o=own(),ks=Object.keys(LABEL).filter(k=>T[k]);
+ put('stats',ks.map(k=>{const m=new Map;for(const[s,n]of T[k].p){const x=m.get(s)||[0,0];m.set(s,[x[0]+n,x[1]+1])}return`<details><summary><span>${LABEL[k]}</span><b>${fmt(k,T[k].v)}</b></summary><ul>${[...m].sort((a,b)=>b[1][0]-a[1][0]).map(([s,[n,q]])=>`<li>${esc(s)}${q>1?' ×'+q:''}　${fmt(k,n)}</li>`).join('')}</ul></details>`}).join('')||'<p>還沒有裝備或卡片，點上面的格子開始。</p>');
+ const gh=setHits();$('gs').textContent=all.toLocaleString();$('gsn').textContent=`GS：裝備與卡片 ${gi.toLocaleString()}`+(g?`・寵物 ${g}`:'')+(cdx?`・圖鑑 ${cdx}`:'')+(mer?`・傭兵 ${mer}`:'')+(loose?`。有 ${loose} 張卡的部位還沒選裝備，數值有計入，GS 沒計入。`:'');drawOt(all);
+ const cs=CSETS.map(s=>[s,combo(s,o)]), hit=cs.filter(([s,x])=>x.n>=(s.pairs?1:2)).sort((a,b)=>b[1].on.length-a[1].on.length||b[1].n-a[1].n);
+ const area=s=>/元素調和|五界巡禮/.test(s.n), say=(s,x)=>area(s)&&x.on.length?'要符合特定地區組合，請對照條件':x.on.length?`<span class="ok">已啟動 ${x.on.at(-1)} ${s.pairs?'對':'件'}效果</span>`:x.n>=s.t[0]?'還缺指定的卡片':`再 ${s.t[0]-x.n} ${x.u}啟動`;
+ put('cs','<h2>套裝與卡片組合</h2><div id="cbs">'+gh.map(([s,n])=>`<div class="cb"><h3>${esc(s.n)}<span>${n}/${s.p.length} 件</span></h3><ul>${s.x?s.x.map(x=>`<li class="${n>=parseInt(x)?'on':''}">${esc(x)}</li>`).join(''):s.b.map(([k,b])=>`<li class="${n>=k?'on':''}">${k} 件：${esc(fl(b))}</li>`).join('')}</ul></div>`).join('')+(hit.map(([s,x])=>`<div class="cb"><h3>${esc(s.n)}<span>${x.n} ${x.u}</span></h3><p>${say(s,x)}</p><p class="mut">${esc(s.x)}</p></div>`).join('')||(gh.length?'':'<p class="mut">穿上 2 件同套裝備，或插上同組合的 2 張卡，就會列在這裡。</p>'))+'</div>');
+ const sp=[...o].filter(([i])=>C.get(i).a);put('ab',sp.map(([i,v])=>{const c=C.get(i);return`<div>${pic(c)}<p><b>${esc(c.m)}</b>・${VER[v]}<br>${esc(abil(c,v))}</p></div>`}).join('')||'<p class="mut" style="display:block">插上有特殊能力的卡，說明會列在這裡。</p>');
+ const op=new Set([...$('all').querySelectorAll('details[open]')].map(d=>d.dataset.n));
+ put('all',cs.map(([s,x],j)=>`<details data-n="${j}"${op.has(String(j))?' open':''}><summary><b>${esc(s.n)}</b><span class="${x.on.length&&!area(s)?'ok':'mut'}">${x.n} ${x.u}・${s.t.join('／')} ${s.pairs?'對':'件'}有效果</span></summary><p style="font-size:15px">${esc(s.x)}</p><div class="mem">${s.m.map(i=>{const c=C.get(i);return`<button class="c${o.has(i)?' has':''}" data-m="${i}">${pic(c)}<b>${esc(c.m)}</b><small>${o.has(i)?'已插・':''}${KIND[c.s]}</small></button>`}).join('')}</div></details>`).join(''))}
+const KIND={weapon:'武器',shield:'盾牌',head:'頭部',armor:'身體',garment:'披肩',shoes:'鞋子',acc:'飾品'};
+function drawOt(all){const p=S.pet,x=S.ex||{};$('pt').value=p?.id||'';$('pl').value=p?.lv??2;$('pp').value=p?.lap||1;$('pa').value=p?.acc||0;for(const k of['pl','pp','pa'])$(k).disabled=!p||(k==='pa'&&!PETS.get(p.id).a);$('xc').value=x.cdx||'';$('xm').value=x.mer||'';$('xr').value=x.real||'';
+ $('xd').textContent=x.real?(x.real===all?'跟遊戲一致。':`比遊戲${all>x.real?'多':'少'} ${Math.abs(all-x.real).toLocaleString()}。可以用各部位的 GS 找出差在哪一件。`):'填角色面板的戰力，就能看差多少。'}
+let R;
+function draw(msg){R=calc();const no=Object.keys(SLOTS).filter(s=>live(s)&&wrong(s)).map(s=>gi(s).m);$('tip').hidden=true;$('mode').value=S.m;$('undo').disabled=!hist.length;$('note').textContent=(msg||'')+(no.length?`粉紅字的裝備目前職業或性別不能穿：${no.join('、')}。`:'')||(S.demo?'這是範例配置。點裝備或卡片更換，或按「全部清空」從空白開始。':'點上面換裝備，點下面的小卡換卡、改版本或拔除。');drawBoard();drawFig();drawSum();store('ro-card-cur',S)}
+function act(fn,msg){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();delete S.demo;fn();draw(msg)}
+const set=(s,i,x)=>{const a=S.c[s]??=[];while(a.length<=i)a.push(null);a[i]=x};
+/* ---------- 選卡視窗 ---------- */
+function openDlg(s,i,q){cur=s;hole=i;lim=40;$('q').value=q||'';$('rk').value='';const ks=Object.keys(LABEL).filter(k=>[...C.values()].some(c=>c.s===kind(s)&&c.e.some(x=>x[0]===k)));$('cst').innerHTML=opt([['','不限'],['*','有特殊能力'],...ks.map(k=>[k,LABEL[k]])],'');drawDlg();drawList();$('dl').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();document.body.style.overflow='hidden'}
+function drawDlg(){const x=at(cur,hole),c=x&&C.get(x[0]);$('dt').textContent=`${SLOTS[cur]}・第 ${hole+1} 孔`;
+ $('strip').innerHTML=list(cur).map((y,i)=>`<button data-g="${i}" aria-pressed="${i===hole}" aria-label="第 ${i+1} 孔${y?'：'+esc(C.get(y[0]).m):'，空的'}">${y?pic(C.get(y[0])):`<span class="add">${i+1}</span>`}</button>`).join('');
+ $('now').innerHTML=c?`<div class="now">${pic(c)}<div><h3>${esc(c.m)}</h3><p class="mut">${RK[c.r]||'一般'}・${VER[x[1]]}・GS ${cardGS(x,CLS[S.job])}</p><p>${esc(fl(cfx(c,x[1],mul(cur))))}</p>${c.a?`<p>${esc(abil(c,x[1]))}</p>`:''}<div class="row"><select id="hv" aria-label="這張卡的版本">${opt([...c.v].map(v=>[v,VER[v]]),x[1])}</select><button class="btn" id="fill"${list(cur).every(Boolean)?' disabled':''}>用這張填滿空孔</button><button class="btn" id="pull">拔除</button></div></div></div>`:''}
+function drawList(){const q=$('q').value.trim().toLowerCase(),w=+$('cv').value,st=$('cst').value,rk=$('rk').value,k=mul(cur);
+ const a=[...C.values()].filter(c=>c.s===kind(cur)&&(!rk||c.r===rk)&&(!st||(st==='*'?c.a:c.e.some(x=>x[0]===st)))).map(c=>{const v=pickVer(c,w);if(v==null)return null;const e=cfx(c,v,k);return{c,v,t:fl(e),z:st&&st!=='*'?e.filter(x=>x[0]===st).reduce((t,x)=>t+x[1],0):cardGS([c.i,v],CLS[S.job])}}).filter(o=>o&&(!q||(o.c.m+'卡片'+o.t+o.c.src+abil(o.c,o.v)).toLowerCase().includes(q))).sort((x,y)=>y.z-x.z||x.c.i-y.c.i);
+ $('ls').innerHTML=`<p class="mut" style="margin-bottom:6px">${a.length} 張可插${SLOTS[cur]}，${st&&st!=='*'?`照${LABEL[st]}高到低`:'照目前職業的 GS 高到低'}</p>`+(a.length?`<div class="list">${a.slice(0,lim).map(({c,v,t})=>`<button class="it" data-c="${c.i}" data-v="${v}">${pic(c)}<span><b>${esc(c.m)}</b><span class="mut">${RK[c.r]||'一般'}・${VER[v]}・GS ${cardGS([c.i,v],CLS[S.job])}${c.src?'・'+esc(c.src):''}</span><span>${esc(t)}</span>${c.a?`<span class="mut">${esc(abil(c,v))}</span>`:''}</span></button>`).join('')}</div>`:'<p>沒有符合的卡片，換個版本或清掉篩選。</p>')+(a.length>lim?`<button class="btn" id="more">再顯示 40 張</button>`:'')}
+const goHole=i=>{hole=i;drawDlg();$('strip').children[i].focus()};
+/* ---------- 換裝備 ---------- */
+const int=(x,m)=>Math.max(0,Math.min(m,Math.trunc(+x)||0)), rd=(n,d)=>+n.toFixed(d);
+const fitG=(k,it)=>k==='weapon'?it.s==='weapon'&&!isTwo(it):k==='weapon2'?isTwo(it):k==='off'?it.s==='weapon'&&['dagger','sword'].includes(it.t):it.s===base(k);
+/* 換武器類型後看不到的東西先收著，並告訴使用者 */
+const shown0=()=>{const a=new Set;for(const s in SLOTS)if(live(s)){if(gear(s))a.add('裝備'+gk(s));list(s).forEach((x,i)=>x&&a.add('卡'+s+i))}return a};
+const hid=was=>{const now=shown0(),n=[...was].filter(x=>!now.has(x)),g=n.filter(x=>x[0]==='裝').length,c=n.length-g;return n.length?`有${g?` ${g} 件裝備`:''}${g&&c?'、':''}${c?` ${c} 張卡`:''}在這種武器類型用不到，先收起來，切回去就會出現。`:''};
+function wear(s,it,v){const old=gear(s);if(s==='weapon'){if(isTwo(it))S.m=1;else if(S.m===1)S.m=0}
+ const o=old&&!I.get(old.i).st?old:null,e={i:it.i,v:v||(o&&vars(it).includes(o.v)?o.v:bestVar(it)),q:it.st?0:o?o.q:4,r:o&&!it.st&&REFINE.includes(it.s)?o.r:0,s:o&&!it.st?o.s:0,a:o?[...o.a]:[],d:o?o.d:null,k:o&&!it.st?o.k:0,f:o&&!it.st?o.f:0,l:o?o.l:0,h:o?o.h:null,x:null};
+ S.eq[gk(s)]=fixAff(it,e)}
+function fixAff(it,e){e.a=affSlots(it,e).map((p,i)=>p.includes(e.a[i])?e.a[i]:null);if(!V(e.v).a)e.d=null;if(e.v!=='bd')e.l=0;if(e.v!=='c5')e.h=null;return e}
+const change=(fn,msg='')=>{const was=shown0();act(fn);const h=msg+hid(was);if(h)draw(h)};
+function openGear(s){cur=s;lim=40;F.q=F.st='';tab=gear(s)&&!gi(s).st?1:0;if(!$('gd').open)$('gd').showModal();document.body.style.overflow='hidden';drawGear();$('pane').scrollTop=0}
+const sel=(id,l,a,v,dis)=>`<label>${l}<select id="${id}"${dis?' disabled':''}>${opt(a,v)}</select></label>`;
+function drawGear(){const e=gear(cur),it=gi(cur),b=kind(cur)==='weapon'?'weapon':base(cur),P=$('pane');$('gt').textContent=it?it.m:SLOTS[cur];$('gp').innerHTML=it?gpic(it):'';$('gsub').textContent=it?SLOTS[cur]+(it.t?'・'+TN[it.t]:'')+(it.src?'・'+it.src:''):'還沒選裝備，從下面選一件';$('goff').hidden=!it;
+ if(!it||it.st)tab=0;[0,1].forEach(i=>{$('t'+i).setAttribute('aria-selected',tab===i);$('t'+i).disabled=i>0&&(!it||it.st)});
+ if(tab===0){const can=[...I.values()].filter(x=>okItem(x));P.innerHTML=`<label>搜尋<input id="fq" placeholder="裝備名稱或掉落地點" value="${esc(F.q)}"></label><div class="g2">${b==='weapon'?sel('ft','武器類型',[['','全部'],...Object.entries(TN).filter(([k])=>can.some(x=>x.t===k))],F.t):''}${sel('fst','附加能力',[['','不限'],...Object.keys(LABEL).filter(k=>can.some(x=>has(x,k))).map(k=>[k,LABEL[k]])],F.st)}${sel('fso','排序',[['gs','GS 高到低'],['name','名稱']],F.so)}</div><div id="gl"></div>`;return listGear()}
+ const x=V(e.v),as=affSlots(it,e),nm=['能力值','攻擊類','防禦類'];P.innerHTML=`<p><b>GS ${R.by[cur].toLocaleString()}</b>（含卡片）</p><p>${esc(fl(itemStats(it,e)))||'沒有附加數值'}${e.q===4&&e.k?`、技能傷害 +${num(e.k*upOf(it,e)*affMul(it))}%`:''}</p>
+ <div class="g2">${sel('ev','裝備版本',vars(it).map(v=>[v,V(v).name]),e.v)}${sel('eq','品質',QN.map((n,i)=>[i,n]),e.q)}${sel('er',REFINE.includes(it.s)?'精煉':'精煉（此部位不可）',REF.map((m,i)=>[i,'+'+i+(i?`（×${m.toFixed(2)}）`:'')]),e.r,!REFINE.includes(it.s))}${sel('es','升星',Array.from({length:11},(_,i)=>[i,'★'+i+(i?`（×${(1.05**i).toFixed(3)}）`:'')]),e.s)}</div>
+ <h3>隨機詞綴</h3>${as.length?`<div class="g2">${as.map((o,i)=>sel('a'+i,o===ATTR?nm[0]:o===DEFAFF?nm[2]:nm[1],[['','未選'],...o.filter(k=>o!==ATTR||!as.some((p,j)=>p===ATTR&&j!==i&&e.a[j]===k)).map(k=>[k,LABEL[K(k)]+' '+fmt(K(k),affVal(it,e,k))])],e.a[i]||'')).join('')}</div>${e.q===4?`<div class="g2">${num1('ek','技能傷害詞綴 %（原始 10～20）',e.k||'',0,20)}</div><p class="mut">填 +0、★0 時的數字。技能是目前職業用得到的才算戰力，用不到就留空。</p>`:''}`:'<p class="mut">普通品質沒有隨機詞綴。</p>'}
+ ${x.a?`<h3>難度詞綴</h3><div class="g2">${sel('ed0','隨機 1 條',[['','未選'],...[...ATTR,'crit','area',...(offs(it).includes('pierce')?['pierce']:[]),...DEFAFF].map(k=>[k,LABEL[K(k)]])],e.d||'')}</div>`:''}
+ ${e.v==='c5'?`<h3>英雄詞綴</h3><div class="g2">${sel('eh0','英雄關卡掉落的才有',xopt,e.h?.[0]||'')}${num1('eh1','數值',e.h?shown(e.h):'',0,999)}</div>`:''}
+ <h3>其他加成</h3><div class="g2">${sel('ex0','刻印詞綴',xopt,e.x?.[0]||'')}${num1('ex1','刻印數值',e.x?shown(e.x):'',0,999)}${num1('ef','屬性鍛造的戰力 %',e.f||'',0,100)}${e.v==='bd'?sel('el','無際階級',LAP.map((m,i)=>[i,i?`第 ${i} 階（×${m}）`:'沒有階級']),e.l||0):''}</div>`}
+const okItem=x=>(cur==='off'?offOk(x,S.job):x.s===base(cur))&&usable(x,S.job)&&(!x.g||x.g===S.sex);
+function listGear(){const cls=CLS[S.job],q=F.q.trim(),now=gear(cur)?.i;let a=[...I.values()].filter(x=>okItem(x)),ft=a.some(x=>x.t===F.t)?F.t:'';a=a.filter(x=>(!ft||x.t===ft)&&(!F.st||has(x,F.st))&&(!q||(x.m+x.src).includes(q)));
+ const G=new Map(a.map(x=>[x,itemGS(x,plain(x,bestVar(x)),cls,esl(cur))]));a.sort((x,y)=>F.so==='name'?x.m.localeCompare(y.m,'zh-Hant'):G.get(y)-G.get(x)||x.i-y.i);
+ $('gl').innerHTML=(a.length?`<div class="list">${a.slice(0,lim).map(x=>{const v=bestVar(x),y=V(v);return`<button class="it g${now===x.i?' on':''}" data-i="${x.i}">${gpic(x)}<span><b>${esc(x.m)}</b><span class="mut">${x.t?TN[x.t]+'・':''}${y.name}${x.src?'・'+esc(x.src):''}</span><span>${esc(fl([...x.b.map(([s,n])=>[s,n*y.m]),...x.f.map(k=>[K(k),FIX[k]*y.h*y.m])]))}</span></span><em>GS ${G.get(x)}</em></button>`}).join('')}</div>`:`<p>${cur==='off'&&!DUAL.includes(S.job)?'只有刺客和十字斬首者能雙持，請先換職業。':'沒有符合的裝備，試試清掉篩選。'}</p>`)+(a.length>lim?`<button class="btn" id="gmore" style="width:100%;margin-top:14px">再顯示 40 件（共 ${a.length} 件）</button>`:'')}
+function drawWs(){$('wsets').innerHTML=SETS.map(s=>`<div><span><b>${esc(s.n)}</b><br><span class="mut">${s.k===60?'限 T10・無際':s.k===5?'限 T10・第五章':s.t?'T'+s.t+' 以上':'不限 Tier'}・${s.p.length} 件</span></span><button class="btn" data-set="${s.id}" aria-label="穿上${esc(s.n)}">穿上</button></div>`).reverse().join('')}
+function wearSet(s){let ac=1;const skip=[];for(const g of s.p){const its=g.map(i=>I.get(i)).filter(Boolean),it=its.find(x=>usable(x,S.job)&&(!x.g||x.g===S.sex)&&vars(x).some(v=>okSet(s,v)));if(!it){skip.push(its[0]?.m||'部件');continue}
+ const sl=it.s==='acc'?'acc'+ac++:it.s,vs=vars(it).filter(v=>okSet(s,v)&&!/:[1-9]/.test(v));if(sl==='shield')S.m=0;wear(sl,it,s.k?vs.filter(v=>v[0]!=='g').at(-1)||vs.at(-1):vs.includes(bestVar(it))?bestVar(it):vs[0])}
+ return`已穿上${s.n}。`+(skip.length?`目前職業或性別穿不了：${skip.join('、')}。`:'')}
+function demoGear(){for(const s in SLOTS){if(!live(s))continue;const it=[...I.values()].filter(x=>x.s===base(s)&&!x.st&&usable(x,S.job)&&(!x.g||x.g===S.sex)&&!isTwo(x)&&x.n.includes(10)).sort((a,b)=>itemGS(b,plain(b,'n10'),'melee',s)-itemGS(a,plain(a,'n10'),'melee',s))[s==='acc2'?1:0];if(!it)continue;wear(s,it,'n10');const e=S.eq[gk(s)];if(REFINE.includes(it.s))e.r=7;e.s=5;e.a=affSlots(it,e).map((o,i)=>['str','vit','crit','hp'][i])}}
+/* ---------- 裝備的檢查與分享代碼（接在卡片後面；發布後 AL 與 EK 的順序只能往後加） ---------- */
+function cleanGear(q){const r={};for(const k of EK){const e=q?.[k],it=e&&I.get(e.i);if(!it||!fitG(k,it))continue;const st=it.st,x={i:it.i,v:vars(it).includes(e.v)?e.v:bestVar(it),q:st?0:int(e.q,4),r:st||!REFINE.includes(it.s)?0:int(e.r,10),s:st?0:int(e.s,10),a:Array.isArray(e.a)?e.a:[],d:!st&&(ATTR.includes(e.d)||AFF[e.d])?e.d:null,k:st?0:rd(lim2(e.k,20),2),f:st?0:rd(lim2(e.f,100),2),l:int(e.l,6),h:null,x:null};
+ for(const z of['h','x'])if(!st&&Array.isArray(e[z])&&XK.includes(e[z][0]))x[z]=[e[z][0],rd(lim2(e[z][1],999),5)];r[k]=fixAff(it,x)}return r}
+const AL=['',...ATTR,'crit','cd','area','pierce','hp','armor','spd','flee','dmg','cast'], VS={c5:100,bd:101,g7:102,g8:103}, NA=[0,1,2,4,4];
+const vn=v=>VS[v]||(v[0]==='n'?+v.slice(1):(([t,d])=>16+(t-1)*6+d)(v.slice(1).split(':').map(Number))), vs=n=>Object.keys(VS).find(k=>VS[k]===n)||(n<16?'n'+n:`r${Math.floor((n-16)/6)+1}:${(n-16)%6}`);
+function encGear(w){let pe='',pa='';for(const k of EK){const e=S.eq[k];if(!e){w(0,1);continue}w(1,1);if(e.i<32768){w(0,1);w(e.i,15)}else{w(1,1);w(e.i,20)}
+  const h=[vn(e.v),e.q,e.r,e.s];if(pe===h.join())w(1,1);else{w(0,1);w(h[0],7);w(h[1],3);w(h[2],4);w(h[3],4);pe=h.join()}
+  if(NA[e.q]){if(pa===e.a.join())w(1,1);else{w(0,1);for(let i=0;i<NA[e.q];i++)w(AL.indexOf(e.a[i]||''),4);pa=e.a.join()}}
+  if(e.d){w(1,1);w(AL.indexOf(e.d),4)}else w(0,1);
+  if(!(e.k||e.f||e.l||e.h||e.x)){w(0,1);continue}w(1,1);if(e.k){w(1,1);w(e.k*100,11)}else w(0,1);if(e.f){w(1,1);w(e.f*100,14)}else w(0,1);w(e.l,3);for(const z of[e.h,e.x])if(z){w(1,1);w(AL.indexOf(z[0]),5);w(z[1]*1e5,27)}else w(0,1)}
+ const p=S.pet,x=S.ex||{};if(p){w(1,1);w(p.id.length,5);for(const c of p.id)w(c.charCodeAt(0),7);w(p.lv,2);w(p.lap,3);w(p.acc,1)}else w(0,1);
+ for(const[n,k]of[[(x.cdx||0)*100,10],[x.mer||0,20],[x.real||0,24]])if(n){w(1,1);w(n,k)}else w(0,1)}
+function decGear(r,o){let pe=[0,0,0,0],pa=[];o.eq={};for(const k of EK){if(!r(1))continue;const e={i:r(1)?r(20):r(15)};if(!r(1))pe=[r(7),r(3),r(4),r(4)];[,e.q,e.r,e.s]=pe;e.v=vs(pe[0]);e.a=[];
+  if(NA[e.q]){if(!r(1))pa=Array.from({length:NA[e.q]},()=>AL[r(4)]||null);e.a=[...pa]}if(r(1))e.d=AL[r(4)];
+  if(r(1)){if(r(1))e.k=r(11)/100;if(r(1))e.f=r(14)/100;e.l=r(3);for(const z of['h','x'])if(r(1))e[z]=[AL[r(5)],r(27)/1e5]}o.eq[k]=e}
+ if(r(1)){const id=Array.from({length:r(5)},()=>String.fromCharCode(r(7))).join('');o.pet={id,lv:r(2),lap:r(3),acc:r(1)}}
+ o.ex={};if(r(1))o.ex.cdx=r(10)/100;if(r(1))o.ex.mer=r(20);if(r(1))o.ex.real=r(24)}
+/* ---------- 載入外部資料時逐項檢查 ---------- */
+function clean(o){const r={m:[0,1,2].includes(o?.m)?o.m:0,job:JL.includes(o?.job)?o.job:'knight',sex:o?.sex==='f'?'f':'m',eq:cleanGear(o?.eq),c:{}};if(o?.pet&&PETS.has(o.pet.id))r.pet={id:o.pet.id,lv:int(o.pet.lv,2),lap:Math.max(1,int(o.pet.lap,6)),acc:o.pet.acc&&PETS.get(o.pet.id).a?1:0};{const x={cdx:rd(lim2(o?.ex?.cdx,10),2),mer:int(o?.ex?.mer,1e6),real:int(o?.ex?.real,1e7)};if(x.cdx||x.mer||x.real)r.ex=x}if(o?.demo)r.demo=1;for(const s in SLOTS){const a=o?.c?.[s];if(!Array.isArray(a))continue;const b=Array.from({length:CAP(s)},(_,i)=>{const x=a[i],c=Array.isArray(x)&&C.get(x[0]);return c&&c.s===kind(s)&&c.v.has(x[1])?[c.i,x[1]]:null});if(b.some(Boolean))r.c[s]=b}return r}
+/* 分享代碼：K1 開頭＋位元打包。存卡片編號而不是清單順序，遊戲更新後仍對得到卡；發布後 JL 與 SLOTS 的順序只能往後加。
+   每孔：0 空／1 有卡 → 1 跟前一張完全相同／0 → 編號（1+12 位元：4001 起；0+19 位元：其他）→ 版本（1 同前一張／0+5 位元）。最前面 12 位元是檢查碼 */
+const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const crc=t=>{let h=7;for(const c of t)h=(h*33+c.charCodeAt(0))%4093;return h};
+function enc(){let b='',id=0,ver=5;const w=(n,k)=>b+=Math.round(n).toString(2).padStart(k,'0');w(S.m,2);w(JL.indexOf(S.job),6);w(S.sex==='f'?1:0,1);
+ for(const s in SLOTS){const a=S.c[s]||[];if(!a.some(Boolean)){w(0,1);continue}w(1,1);for(let i=0;i<CAP(s);i++){const x=a[i];if(!x){w(0,1);continue}w(1,1);if(x[0]===id&&x[1]===ver){w(1,1);continue}w(0,1);const d=x[0]-4001;if(d>=0&&d<4096){w(1,1);w(d,12)}else{w(0,1);w(x[0],19)}if(x[1]===ver)w(1,1);else{w(0,1);w(x[1],5)}[id,ver]=x}}
+ encGear(w);b=b.replace(/0+$/,'');let t='';for(let i=0;i<b.length;i+=6)t+=B64[parseInt(b.slice(i,i+6).padEnd(6,'0'),2)];const h=crc(t);return'K1'+B64[h>>6]+B64[h&63]+t}
+function dec(t){t=t.replace(/\s+/g,'');if(!t.startsWith('K1'))throw 0;
+ const t2=t.slice(4),n=[...t.slice(2)].map(c=>B64.indexOf(c));if(n.length<2||n.includes(-1)||n[0]*64+n[1]!==crc(t2))throw 0;
+ const b=n.slice(2).map(x=>x.toString(2).padStart(6,'0')).join('');let p=0,id=0,ver=5;const r=k=>{const x=parseInt(b.slice(p,p+k).padEnd(k,'0'),2);p+=k;return x};
+ const o={m:r(2),job:JL[r(6)],sex:r(1)?'f':'m',c:{}};for(const s in SLOTS)if(r(1))o.c[s]=Array.from({length:CAP(s)},()=>{if(!r(1))return null;if(!r(1)){id=r(1)?r(12)+4001:r(19);if(!r(1))ver=r(5)}return[id,ver]});decGear(r,o);return clean(o)}
+function drawSaves(){$('svs').innerHTML=saves.map((x,i)=>`<div class="sv"><b>${esc(x.n)}</b><button class="btn" data-lo="${i}">載入</button><button class="btn" data-de="${i}">刪除</button></div>`).join('')||'<p class="mut">存在這個瀏覽器裡。換裝置時用分享代碼搬過去。</p>'}
+/* ---------- 事件 ---------- */
+$('cv').innerHTML=opt(VER.map((v,i)=>[i,v]),store('ro-card-ver')??5);
+$('mode').onchange=e=>{const m=+e.target.value,was=shown0();act(()=>S.m=m);const h=hid(was);if(h)draw(h)};
+$('job').innerHTML=JOBS.map(([n,,o])=>`<optgroup label="${n}">${opt(Object.entries(o))}</optgroup>`).join('');for(const k of['job','sex'])$(k).onchange=e=>{const v=e.target.value;act(()=>S[k]=v)};
+const figRo=new ResizeObserver(fitSpr);figRo.observe($('fig'));
+$('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());draw()}};
+$('clear').onclick=()=>act(()=>{S.c={};S.eq={}},'裝備和卡片都清空了，按「復原」可以拿回來。');
+$('bw').onclick=e=>{const b=e.target.closest('[data-h]'),g=e.target.closest('[data-e]');if(b)openDlg(b.dataset.s,+b.dataset.h);else if(g)openGear(g.dataset.e)};
+/* 滑鼠移到小卡上顯示大圖 */
+if(matchMedia('(hover:hover)').matches){$('bw').onmouseover=e=>{const b=e.target.closest('[data-h]'),x=b&&at(b.dataset.s,+b.dataset.h),t=$('tip');if(!x){t.hidden=true;return}const c=C.get(x[0]);t.innerHTML=`${pic(c)}<b>${esc(c.m)}</b>${VER[x[1]]}<br>${esc(fl(cfx(c,x[1],mul(b.dataset.s))))}${c.a?`<br><span class="mut">${esc(abil(c,x[1]))}</span>`:''}`;t.hidden=false;const r=b.getBoundingClientRect(),h=t.offsetHeight;t.style.left=(r.right+232<innerWidth?r.right+8:Math.max(8,r.left-228))+'px';t.style.top=Math.max(8,Math.min(r.top-40,innerHeight-h-8))+'px'};$('bw').onmouseleave=()=>$('tip').hidden=true}
+addEventListener('scroll',()=>$('tip').hidden=true,{passive:true});
+[0,1].forEach(i=>$('t'+i).onclick=()=>{tab=i;lim=40;drawGear();$('pane').scrollTop=0});
+$('goff').onclick=()=>{act(()=>delete S.eq[gk(cur)],'已卸下裝備，卡片保留在原位。');tab=0;drawGear()};
+$('pane').oninput=e=>{if(e.target.id==='fq'){F.q=e.target.value;lim=40;listGear()}};
+$('pane').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='gmore'){lim+=40;listGear()}else if(b.dataset.i){change(()=>wear(cur,I.get(+b.dataset.i)));tab=1;drawGear();$('pane').scrollTop=0;$('gclose').focus()}};
+$('pane').onchange=e=>{const t=e.target,v=t.value,id=t.id,m={ft:'t',fst:'st',fso:'so'}[id];if(m){F[m]=v;lim=40;return listGear()}const x=S.eq[gk(cur)];if(!x||id==='fq')return;const it=I.get(x.i);
+ act(()=>{if(id==='ev')x.v=v;else if(id==='eq')x.q=+v;else if(id==='er')x.r=+v;else if(id==='es')x.s=+v;else if(id==='ed0')x.d=v||null;else if(id==='ek')x.k=rd(lim2(v,20),2);else if(id==='ef')x.f=rd(lim2(v,100),2);else if(id==='el')x.l=+v;else if(/^a\d$/.test(id))x.a[+id[1]]=v||null;
+  else{const k=id[1],o=x[k];if(id[2]==='0')x[k]=v?[v,o&&o[0]===v?o[1]:k==='h'?+(10.14*(AFF[v]||1)).toFixed(4):0]:null;else if(o)x[k]=[o[0],rd(raw(o[0],lim2(v,999)),5)]}fixAff(it,x)});const y=$('pane').scrollTop;drawGear();$('pane').scrollTop=y;$(id)?.focus({preventScroll:true})};
+$('gclose').onclick=()=>$('gd').close();$('gd').onclick=e=>{if(e.target===$('gd'))$('gd').close()};$('gd').onclose=()=>{document.body.style.overflow='';$('bw').querySelector(`[data-e="${cur}"]`)?.focus({preventScroll:true})};
+$('wsets').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;const was=shown0();let m='';act(()=>m=wearSet(SETS.find(s=>s.id===b.dataset.set)));draw(m+hid(was));scrollTo({top:0})};
+$('pt').innerHTML=opt([['','沒帶寵物'],...[...PETS.values()].map(p=>[p.i,p.m])],'');$('pp').innerHTML=opt([1,2,3,4,5,6].map(i=>[i,i===1?'一周目':`改${i>2?'⁰¹²³⁴⁵'[i-1]:''}（×${1+.25*(i-1)}）`]),1);
+$('ot').onchange=e=>{const t=e.target,v=t.value,f={xc:['cdx',10],xm:['mer',1e6],xr:['real',1e7]}[t.id];act(()=>{if(f)S.ex={...S.ex,[f[0]]:f[0]==='cdx'?rd(lim2(v,10),2):Math.trunc(lim2(v,f[1]))};else if(t.id==='pt'){if(v)S.pet={lv:2,lap:1,acc:0,...S.pet,id:v};else delete S.pet}else if(S.pet)S.pet[{pl:'lv',pp:'lap',pa:'acc'}[t.id]]=+v;if(S.pet&&!PETS.get(S.pet.id).a)S.pet.acc=0})};
+
+$('strip').onclick=e=>{const b=e.target.closest('[data-g]');if(b)goHole(+b.dataset.g)};
+$('all').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=C.get(+b.dataset.m),ss=Object.keys(SLOTS).filter(s=>live(s)&&holes(s)&&kind(s)===c.s);if(!ss.length){draw(c.s==='shield'?`${c.m}要插在盾牌，請先把武器類型改成「單手武器＋盾牌」。`:`${c.m}的部位目前穿的裝備不能插卡，請先換一件。`);scrollTo({top:0});return}const s=ss.find(s=>list(s).includes(null))||ss[0];openDlg(s,Math.max(0,list(s).indexOf(null)),c.m)};
+$('now').onclick=e=>{if(e.target.id==='pull'){act(()=>set(cur,hole,null));goHole(hole)}if(e.target.id==='fill'){const x=at(cur,hole);act(()=>{list(cur).forEach((y,i)=>{if(!y)set(cur,i,[...x])})});goHole(hole)}};
+$('now').onchange=e=>{if(e.target.id==='hv'){act(()=>set(cur,hole,[at(cur,hole)[0],+e.target.value]));drawDlg();$('hv').focus()}};
+$('ls').onclick=e=>{const b=e.target.closest('[data-c]');if(e.target.id==='more'){lim+=40;const y=$('dl').scrollTop;drawList();$('dl').scrollTop=y;return}if(!b)return;const was=at(cur,hole);act(()=>set(cur,hole,[+b.dataset.c,+b.dataset.v]));const n=list(cur).indexOf(null);if(was||n<0)$('dlg').close();else{const y=$('dl').scrollTop;hole=n;drawDlg();$('dl').scrollTop=y}};
+for(const i of['q','cv','cst','rk'])$(i).oninput=()=>{lim=40;if(i==='cv')store('ro-card-ver',+$('cv').value);drawList();$('dl').scrollTop=0};
+$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dlg').onclose=()=>{document.body.style.overflow='';$('bw').querySelector(`[data-s="${cur}"][data-h="${hole}"]`)?.focus({preventScroll:true})};
+$('save').onclick=()=>{const n=$('nm').value.trim()||'未命名配置',i=saves.findIndex(x=>x.n===n),x={n,s:JSON.parse(JSON.stringify({...S,demo:undefined}))};if(i<0)saves.push(x);else saves[i]=x;store('ro-card-saves',saves);$('sm').textContent=`已${i<0?'儲存':'更新'}「${n}」。`;$('nm').value='';drawSaves()};
+$('svs').onclick=e=>{const d=e.target.dataset;if(d.lo!=null){const x=saves[+d.lo];act(()=>S=clean(x.s),`已載入「${x.n}」。`);scrollTo({top:0})}if(d.de!=null){gone=saves.splice(+d.de,1)[0];store('ro-card-saves',saves);drawSaves();$('sm').innerHTML=`已刪除「${esc(gone.n)}」。<button class="btn" id="back">救回來</button>`}};
+$('sm').onclick=e=>{if(e.target.id==='back'&&gone){saves.push(gone);gone=null;store('ro-card-saves',saves);drawSaves();$('sm').textContent='已救回。'}};
+$('copy').onclick=async()=>{$('code').value=enc();$('code').select();let ok=true;try{await navigator.clipboard.writeText($('code').value)}catch{ok=document.execCommand('copy')}$('cm').textContent=ok?'已複製。':'請手動複製上面的代碼。'};
+$('load').onclick=()=>{try{const s=dec($('code').value);act(()=>S=s,'已載入分享的配置。');$('cm').textContent='已載入。';scrollTo({top:0})}catch{$('cm').textContent='代碼不完整或格式不對，請重新複製一次。'}};
+const DEMO=@@DEMO@@;
+const sv=store('ro-card-saves');saves=Array.isArray(sv)?sv.filter(x=>x&&typeof x.n==='string'&&x.s).map(x=>({n:x.n,s:clean(x.s)})):[];
+const old=store('ro-card-cur');S=clean(old&&!(old.demo&&!old.eq)?old:{...DEMO,demo:1});if(S.demo&&!Object.keys(S.eq).length)demoGear();drawWs();drawSaves();draw();
+window.ROC={enc,dec,JL,I,C,PETS,CSETS,calc,cfx,abil,clean,fmt,usable,vars,set S(x){S=x},get S(){return S}};
+}
+</script></body></html>
