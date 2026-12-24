@@ -20,12 +20,12 @@ select,input{width:100%}label{font-size:14px;color:var(--mut);display:grid;gap:3
 .stage{background:linear-gradient(var(--sky),var(--sky2));color:var(--on)}.stage :focus-visible{outline-color:#ffc2c9}
 header{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;padding-block:16px 8px}header h1{font-size:32px;flex:1 1 auto}
 header select{width:auto;background:#fff;color:#10292d}
-header .btn{background:#ffffff1f;border-color:#ffffff66;color:var(--on)}header .btn:hover{background:#ffffff38}
+header .btn,#vopen{background:#ffffff1f;border-color:#ffffff66;color:var(--on)}header .btn:hover,#vopen:hover{background:#ffffff38}
 #bw{container-type:inline-size;padding-block:10px 16px}
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.72fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .side{display:flex;flex-direction:column;gap:10px;justify-content:space-between}
 .slot{flex:1 0 auto;padding:8px 10px 10px;border-radius:12px;background:#ffffff1c;border:1px solid #ffffff45}
-.mid{display:flex;flex-direction:column;gap:10px}
+.mid{display:flex;flex-direction:column;gap:10px}#vopen:disabled{background:none}
 .fig{flex:1;min-height:300px;border-radius:12px;background:linear-gradient(#a9c6ee,#e9f2fd 72%,#bcd2ef);position:relative;overflow:hidden;color:#10292d}
 .fig p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
 .shade{position:absolute;left:50%;top:73%;width:min(56%,210px);height:44px;transform:translateX(-50%);border-radius:50%;background:#4a6a9a40}
@@ -45,7 +45,7 @@ header .btn{background:#ffffff1f;border-color:#ffffff66;color:var(--on)}header .
 .no{display:grid;place-items:center;text-align:center;padding:4px;color:#4d666a;font-size:13px;line-height:1.3}
 .add{aspect-ratio:3/4;display:grid;place-items:center;border:2px dashed #ffffff8c;border-radius:6px;background:#ffffff14;font-size:18px}.c:hover .add{background:#ffffff33}
 .off{font-size:14px;padding:6px 2px}
-@container (max-width:940px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.mid{grid-column:1/-1;order:-1;display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:center}.fig{grid-row:1/3;height:270px;min-height:0}.tot{align-self:end}.pick{align-self:start;grid-template-columns:minmax(0,1fr)}}
+@container (max-width:940px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.mid{grid-column:1/-1;order:-1;display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:center}.fig{grid-row:1/4;height:270px;min-height:0}.tot{align-self:end}.pick{align-self:start;grid-template-columns:minmax(0,1fr)}}
 @container (max-width:640px){.board{grid-template-columns:minmax(0,1fr);gap:10px}.side{display:contents}.slot{order:var(--o)}.mid{grid-template-columns:minmax(0,1fr) 150px}.fig{height:210px}.tot strong{font-size:30px}.holes{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;padding-bottom:28px}@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){header h1{flex-basis:100%;font-size:28px}header select{flex:1 1 150px}}
@@ -68,17 +68,22 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;font-size:14px;c
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{min-height:44px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut)}.tabs button[aria-selected=true]{border-color:var(--hot);color:var(--ink);font-weight:700}
 #pane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 20px;display:flex;flex-direction:column;gap:12px}#pane>*{flex:none}
 .it.g{grid-template-columns:48px minmax(0,1fr) auto}.it.g .gpic{width:48px;height:64px}.it.on{background:var(--soft)}.it em{font-style:normal;font-weight:700;color:var(--hot);white-space:nowrap}
+/* 等級按鈕與角標 */
+.vp{display:grid;gap:6px;margin-block:8px}.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:4px 12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:15px}.seg button:hover{background:var(--soft)}.seg button[aria-pressed=true]{background:var(--hot);color:var(--hotink);border-color:transparent;font-weight:700}
+.seg.k button{border-radius:22px}.seg.k button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.c,.strip button{position:relative}.bdg{position:absolute;right:0;bottom:0;padding:0 3px;border-radius:4px 0 4px 0;font:700 11px/16px "Noto Sans TC",system-ui,sans-serif;white-space:nowrap;color:#fff;background:#33474b;pointer-events:none}.bdg.k1{background:#8a4b00}.bdg.k2{background:#8f1f38}.bdg.k3{background:#5b2a91}
+#vd{width:min(560px,96vw);height:fit-content;max-height:92vh}#vb{padding:14px 16px 18px;overflow-y:auto;display:grid;gap:12px}
 /* 選卡視窗 */
 dialog{width:min(1120px,96vw);height:92vh;height:92dvh;max-width:none;max-height:none;border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#04181cb3}
 .dh{padding:14px 16px 12px;display:grid;gap:10px;border-bottom:1px solid var(--line)}.dh .top{display:flex;gap:10px;align-items:center}.dh .top h2{flex:1}
 .strip{display:flex;gap:6px;padding:3px;overflow-x:auto}.strip button{flex:0 0 48px;padding:0;border:0;background:none;border-radius:5px}.strip .pic{box-shadow:none;border:1px solid var(--line)}.strip .add{border-color:var(--mut);font-size:16px;color:var(--mut)}.strip [aria-pressed=true]{outline:3px solid var(--hot);outline-offset:0}
 .now{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--soft);border-radius:10px;padding:12px;margin-bottom:14px;font-size:15px}.now .row{margin-top:8px}.now select{width:auto}
-.fil{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px}
+.fil{display:grid;grid-template-columns:2fr repeat(2,1fr);gap:8px}
 #dl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 20px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:4px 16px}
 .it{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;text-align:left;background:none;border:0;border-radius:10px;padding:8px;align-items:start;font-size:14px;line-height:1.45}.it:hover{background:var(--soft)}.it b{display:block;font-size:17px;line-height:1.3}.it span span{display:block}.it .pic{box-shadow:none}
 #more{margin-top:14px;width:100%}
-@media(max-width:700px){dialog{width:100vw;height:100vh;height:100dvh;border-radius:0}.fil{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fil label:first-child{grid-column:1/-1}.fil select{padding-inline:6px}.dh{padding:10px 16px}.strip button{flex-basis:36px}.now{grid-template-columns:72px minmax(0,1fr)}.it{grid-template-columns:84px minmax(0,1fr)}}
+@media(max-width:700px){dialog{width:100vw;height:100vh;height:100dvh;border-radius:0}.fil{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fil label:first-child{grid-column:1/-1}.fil select{padding-inline:6px}.dh{padding:10px 16px}.strip button{flex-basis:36px}.now{grid-template-columns:72px minmax(0,1fr)}.it{grid-template-columns:84px minmax(0,1fr)}}
 @media(max-height:560px){dialog[open]{display:block;overflow-y:auto}#dl{overflow:visible}}
 </style></head><body>
 <div class="stage"><div class="wrap">
@@ -86,7 +91,7 @@ dialog{width:min(1120px,96vw);height:92vh;height:92dvh;max-width:none;max-height
 <select id="mode" aria-label="武器類型"><option value="0">單手武器＋盾牌</option><option value="1">雙手武器</option><option value="2">雙持（刺客系）</option></select>
 <button class="btn" id="undo">復原</button><button class="btn" id="clear">全部清空</button></header>
 <p id="note" aria-live="polite">資料讀取中…</p>
-<div id="bw"><div class="board"><div class="side" id="L"></div><div class="mid"><div class="fig" id="fig"></div><div class="tot"><span>GS（戰力）</span><strong id="gs">0</strong></div><div class="pick"><select id="job" aria-label="職業"></select><select id="sex" aria-label="性別"><option value="m">男</option><option value="f">女</option></select></div></div><div class="side" id="R"></div></div></div>
+<div id="bw"><div class="board"><div class="side" id="L"></div><div class="mid"><div class="fig" id="fig"></div><div class="tot"><span>GS（戰力）</span><strong id="gs">0</strong></div><div class="pick"><select id="job" aria-label="職業"></select><select id="sex" aria-label="性別"><option value="m">男</option><option value="f">女</option></select></div><button class="btn" id="vopen">一鍵改卡片等級</button></div><div class="side" id="R"></div></div></div>
 <div class="res"><section class="sum"><h2>能力總和</h2><p class="mut" id="gsn"></p><details class="ot" id="ot"><summary>寵物、圖鑑、傭兵，跟遊戲核對</summary><div class="g2"><label>寵物<select id="pt"></select></label><label>親密度<select id="pl"><option value="0">中立（×0.5）</option><option value="1">友好（×0.75）</option><option value="2">忠誠（×1）</option></select></label><label>寵物周目<select id="pp"></select></label><label>寵物飾品<select id="pa"><option value="0">沒戴</option><option value="1">有戴（×1.5）</option></select></label><label>套裝圖鑑的戰力加成 %<input id="xc" type="number" inputmode="decimal" step="any" min="0" max="10"></label><label>傭兵計入的戰力<input id="xm" type="number" inputmode="numeric" min="0"></label><label>遊戲顯示的戰力<input id="xr" type="number" inputmode="numeric" min="0"></label></div><p id="xd" class="mut" style="margin-bottom:10px" aria-live="polite"></p></details><p class="mut" style="margin-bottom:8px">點任一項可看是哪件裝備、哪張卡提供的。</p><div class="stats" id="stats"></div></section><section class="sum" id="cs"></section></div>
 </div></div>
 <main>
@@ -102,9 +107,10 @@ dialog{width:min(1120px,96vw);height:92vh;height:92dvh;max-width:none;max-height
 <p>GS 照遊戲程式的算法：裝備基礎值、品質、精煉、升星、詞綴、卡片、雙手／單手／盾牌加成、寵物。套裝效果在遊戲裡本來就不算進 GS。圖鑑、傭兵、屬性鍛造的加成由遊戲伺服器決定，要照遊戲顯示的數字填。</p>
 <p>能力總和計入裝備、卡片、裝備套裝與寵物，不含角色本身的素質與天賦。卡片特殊能力與卡片組合是觸發型效果，只列說明，沒有算進總和。</p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div class="top"><h2 id="dt"></h2><button class="btn" id="close">完成</button></div><div class="strip" id="strip"></div>
-<div class="fil"><label>搜尋<input id="q" placeholder="卡名、效果或怪物地點"></label><label>卡片版本<select id="cv"></select></label><label>能力<select id="cst"></select></label><label>階級<select id="rk"><option value="">全部</option><option value="no">一般</option><option value="mi">小王</option><option value="mv">MVP</option></select></label></div></div>
-<div id="dl"><div id="now"></div><div id="ls"></div></div></dialog>
+<div class="fil"><label>搜尋<input id="q" placeholder="卡名、效果或怪物地點"></label><label>能力<select id="cst"></select></label><label>階級<select id="rk"><option value="">全部</option><option value="no">一般</option><option value="mi">小王</option><option value="mv">MVP</option></select></label></div></div>
+<div id="dl"><div id="now"></div><h3>選一張卡插上</h3><p class="mut">先選要插的等級，下面的數值會跟著變。</p><div id="cv"></div><div id="ls"></div></div></dialog>
 <dialog id="gd" aria-labelledby="gt"><div class="dh"><div class="top"><span id="gp"></span><div style="flex:1"><h2 id="gt"></h2><p class="mut" id="gsub"></p></div><button class="btn" id="goff">卸下</button><button class="btn" id="gclose">完成</button></div><div class="tabs" role="tablist"><button role="tab" id="t0">換裝備</button><button role="tab" id="t1">強化與詞綴</button></div></div><div id="pane"></div></dialog>
+<dialog id="vd" aria-labelledby="vt"><div class="dh"><div class="top"><h2 id="vt">一鍵改卡片等級</h2><button class="btn" id="vclose">關閉</button></div></div><div id="vb"></div></dialog>
 <div id="tip" hidden></div>
 <script type="application/json" id="d-items">@@ITEMS@@</script>
 <script type="application/json" id="d-gsets">@@GSETS@@</script>
@@ -131,6 +137,7 @@ const data=k=>JSON.parse($('d-'+k).textContent);
 const C=new Map(data('cards').map(([i,m,s,r,e,mu,a,src,rx,v,g])=>[i,{i,m:m.replace(/卡片$/,''),s,r,e,mu,a,src,rx,g,v:new Set(v)}])), CSETS=data('sets'), SETS=data('gsets');
 const I=new Map(data('items').map(([i,m,s,t,f,b,j,g,n,r,fg,src])=>[i,{i,m,s,t,f,b,j,g,n,r,st:fg.includes('s'),mag:fg.includes('m'),c5:fg.includes('5'),bd:fg.includes('b'),sec:fg.includes('x'),src}]));
 const PETS=new Map(data('pets').map(([i,m,a,b])=>[i,{i,m,a,b}]));
+const int0=v=>Number.isInteger(+v)&&+v>=0&&+v<VER.length?+v:5;
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 let S={m:0,job:'knight',sex:'m',eq:{},c:{}},Q={},tab=0,F={q:'',t:'',st:'',so:'gs'},hist=[],cur='weapon',hole=0,lim=40,saves=[],gone=null;const bad=new Set;
 @@ENGINE@@
@@ -138,6 +145,13 @@ const at=(s,i)=>S.c[s]?.[i]||null, list=s=>Array.from({length:holes(s)},(_,i)=>a
 const each=fn=>{for(const s in SLOTS)if(live(s))for(const x of list(s))if(x)fn(C.get(x[0]),x[1],s)};
 /* 指定版本這張卡沒有時，一般版本往下找最接近的；副本版本沒有就不列 */
 const pickVer=(c,w)=>c.v.has(w)?w:w>10?null:[...c.v].filter(v=>v<=w).pop()??null;
+/* 卡片等級分四種，按鈕第一排選種類、第二排選第幾級；角標用短名稱 */
+const VG=[['周目',0,5],['合成',6,10],['副本難度',11,17],['副本合成',18,22]], vk=v=>VG.findIndex(g=>v<=g[2]);
+const vl=v=>v<6||(v>10&&v<18)?VER[v]:'+'+(v<11?v-5:v-17), vb=v=>v<6?'一二三四五六'[v]+'周':v<11?'+'+(v-5):v>17?'副+'+(v-17):VER[v].replace(/^地獄(?=.)/,'地');
+const bdg=v=>`<i class="bdg k${vk(v)}" aria-hidden="true">${vb(v)}</i>`;
+const vpick=(cur,has)=>{const of=([,a,b])=>Array.from({length:b-a+1},(_,i)=>a+i).filter(has),k=vk(cur);return`<div class="vp"><div class="seg k" role="group" aria-label="等級種類">${VG.map((g,i)=>{const a=of(g);return a.length?`<button data-v="${i===k?cur:i?a[0]:a.at(-1)}" data-k="${i}" aria-pressed="${i===k}">${g[0]}</button>`:''}).join('')}</div><div class="seg" role="group" aria-label="第幾級">${of(VG[k]).map(v=>`<button data-v="${v}" aria-pressed="${v===cur}">${vl(v)}</button>`).join('')}</div></div>`};
+/* 重畫後把焦點留在剛按的那顆 */
+const vclick=(e,id,fn)=>{const b=e.target.closest('.vp [data-v]');if(!b)return false;const k=b.dataset.k,v=+b.dataset.v;fn(v);$(id).querySelector(k!=null?`.vp [data-k="${k}"]`:`.vp .seg:last-child [data-v="${v}"]`)?.focus({preventScroll:true});return true};
 /* Q：給算法用的現有裝備（含卡片），副手武器放在盾牌的位置 */
 function refresh(){Q={};for(const s in SLOTS){const e=gear(s);if(e)Q[esl(s)]={...e,c:list(s)}}}
 function calc(){refresh();const T={},by={},cls=CLS[S.job],add=(s,n,src)=>{const o=T[s]??={v:0,p:[]};o.v=s==='pickupRadius'?(1+o.v)*(1+n)-1:o.v+n;o.p.push([src,n])};let gi=0,g=0,loose=0;
@@ -162,7 +176,7 @@ function put(id,h){if(seen[id]===h)return;seen[id]=h;$(id).innerHTML=h}
 function drawBoard(){const ks=Object.keys(SLOTS).filter(s=>live(s)||(s==='shield'&&S.m===1)),key=ks.join();
  if($('bw').dataset.k!==key){$('bw').dataset.k=key;for(const[id,a]of[['L',LEFT],['R',RIGHT]])$(id).innerHTML=a.filter(s=>ks.includes(s)).map(s=>`<section class="slot" id="s-${s}" style="--o:${ks.indexOf(s)}"></section>`).join('');ks.forEach(s=>delete seen['s-'+s])}
  const{by}=R;for(const s of ks){const a=list(s),e=gear(s),it=gi(s),k=s==='off'?'weapon':s;
-  put('s-'+s,!live(s)?`<div class="gear">${ico('shield')}<span><small>${SLOTS[s]}</small>拿雙手武器時不能用盾牌</span></div>`:`<button class="gear${wrong(s)?' bad':''}" data-e="${s}">${it?gpic(it):ico(k==='weapon'?'sword':base(k))}<span><small>${SLOTS[s]}</small><b>${it?(e.r?'+'+e.r+' ':'')+esc(it.m):'選裝備'}</b>${it?`<small>${V(e.v).name}・${QN[e.q]}${e.s?'　★'+e.s:''}</small>`:''}</span>${it?`<em>GS<b>${by[s].toLocaleString()}</b></em>`:''}</button>${a.length?`<div class="holes">${a.map((x,i)=>{const c=x&&C.get(x[0]);return`<button class="c" data-s="${s}" data-h="${i}" aria-label="${SLOTS[s]}第 ${i+1} 孔，${c?esc(c.m)+'・'+VER[x[1]]:'選卡片'}">${c?pic(c):'<span class="add" aria-hidden="true">＋</span>'}</button>`}).join('')}</div>`:'<p class="off">這件裝備不能插卡。</p>'}`)}}
+  put('s-'+s,!live(s)?`<div class="gear">${ico('shield')}<span><small>${SLOTS[s]}</small>拿雙手武器時不能用盾牌</span></div>`:`<button class="gear${wrong(s)?' bad':''}" data-e="${s}">${it?gpic(it):ico(k==='weapon'?'sword':base(k))}<span><small>${SLOTS[s]}</small><b>${it?(e.r?'+'+e.r+' ':'')+esc(it.m):'選裝備'}</b>${it?`<small>${V(e.v).name}・${QN[e.q]}${e.s?'　★'+e.s:''}</small>`:''}</span>${it?`<em>GS<b>${by[s].toLocaleString()}</b></em>`:''}</button>${a.length?`<div class="holes">${a.map((x,i)=>{const c=x&&C.get(x[0]);return`<button class="c" data-s="${s}" data-h="${i}" aria-label="${SLOTS[s]}第 ${i+1} 孔，${c?esc(c.m)+'・'+VER[x[1]]:'選卡片'}">${c?pic(c)+bdg(x[1]):'<span class="add" aria-hidden="true">＋</span>'}</button>`}).join('')}</div>`:'<p class="off">這件裝備不能插卡。</p>'}`)}}
 /* 人物：官網原圖，頭跟身體分開兩張；原始檔只存色號，用 SVG 濾鏡換成該職業的顏色（跟紙娃娃配裝同一套） */
 const SPR=JSON.parse($('d-spr').textContent), PARTS='https://ro.hans-webgametw.com/assets/parts/', HAIR=[1,2,3,8,11], JL=JOBS.flatMap(x=>Object.keys(x[2])), sprBad=new Set, sprOk=new Set;
 {const h=document.createElement('div');h.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SPR).map(([k,r])=>`<filter id="pal-${k}" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0"/><feComponentTransfer>${[0,1,2].map(c=>`<feFunc${'RGB'[c]} type="discrete" tableValues="${Array.from({length:256},(_,i)=>(parseInt(r.p.substr(i*6+c*2,2),16)/255).toFixed(4)).join(' ')}"/>`).join('')}</feComponentTransfer></filter>`).join('')}</svg>`;document.body.append(h)}
@@ -185,17 +199,24 @@ const KIND={weapon:'武器',shield:'盾牌',head:'頭部',armor:'身體',garment
 function drawOt(all){const p=S.pet,x=S.ex||{};$('pt').value=p?.id||'';$('pl').value=p?.lv??2;$('pp').value=p?.lap||1;$('pa').value=p?.acc||0;for(const k of['pl','pp','pa'])$(k).disabled=!p||(k==='pa'&&!PETS.get(p.id).a);$('xc').value=x.cdx||'';$('xm').value=x.mer||'';$('xr').value=x.real||'';
  $('xd').textContent=x.real?(x.real===all?'跟遊戲一致。':`比遊戲${all>x.real?'多':'少'} ${Math.abs(all-x.real).toLocaleString()}。可以用各部位的 GS 找出差在哪一件。`):'填角色面板的戰力，就能看差多少。'}
 let R;
-function draw(msg){R=calc();const no=Object.keys(SLOTS).filter(s=>live(s)&&wrong(s)).map(s=>gi(s).m);$('tip').hidden=true;$('mode').value=S.m;$('undo').disabled=!hist.length;$('note').textContent=(msg||'')+(no.length?`粉紅字的裝備目前職業或性別不能穿：${no.join('、')}。`:'')||(S.demo?'這是範例配置。點裝備或卡片更換，或按「全部清空」從空白開始。':'點上面換裝備，點下面的小卡換卡、改版本或拔除。');drawBoard();drawFig();drawSum();store('ro-card-cur',S)}
+function draw(msg){R=calc();const no=Object.keys(SLOTS).filter(s=>live(s)&&wrong(s)).map(s=>gi(s).m);$('tip').hidden=true;$('mode').value=S.m;$('undo').disabled=!hist.length;$('note').textContent=(msg||'')+(no.length?`粉紅字的裝備目前職業或性別不能穿：${no.join('、')}。`:'')||(S.demo?'這是範例配置。點裝備或卡片更換，或按「全部清空」從空白開始。':'點上面換裝備，點下面的小卡換卡、改版本或拔除。');$('vopen').disabled=!inScope('').length;drawBoard();drawFig();drawSum();store('ro-card-cur',S)}
 function act(fn,msg){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();delete S.demo;fn();draw(msg)}
 const set=(s,i,x)=>{const a=S.c[s]??=[];while(a.length<=i)a.push(null);a[i]=x};
 /* ---------- 選卡視窗 ---------- */
 function openDlg(s,i,q){cur=s;hole=i;lim=40;$('q').value=q||'';$('rk').value='';const ks=Object.keys(LABEL).filter(k=>[...C.values()].some(c=>c.s===kind(s)&&c.e.some(x=>x[0]===k)));$('cst').innerHTML=opt([['','不限'],['*','有特殊能力'],...ks.map(k=>[k,LABEL[k]])],'');drawDlg();drawList();$('dl').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();document.body.style.overflow='hidden'}
 function drawDlg(){const x=at(cur,hole),c=x&&C.get(x[0]);$('dt').textContent=`${SLOTS[cur]}・第 ${hole+1} 孔`;
- $('strip').innerHTML=list(cur).map((y,i)=>`<button data-g="${i}" aria-pressed="${i===hole}" aria-label="第 ${i+1} 孔${y?'：'+esc(C.get(y[0]).m):'，空的'}">${y?pic(C.get(y[0])):`<span class="add">${i+1}</span>`}</button>`).join('');
- $('now').innerHTML=c?`<div class="now">${pic(c)}<div><h3>${esc(c.m)}</h3><p class="mut">${RK[c.r]||'一般'}・${VER[x[1]]}・GS ${cardGS(x,CLS[S.job])}</p><p>${esc(fl(cfx(c,x[1],mul(cur))))}</p>${c.a?`<p>${esc(abil(c,x[1]))}</p>`:''}<div class="row"><select id="hv" aria-label="這張卡的版本">${opt([...c.v].map(v=>[v,VER[v]]),x[1])}</select><button class="btn" id="fill"${list(cur).every(Boolean)?' disabled':''}>用這張填滿空孔</button><button class="btn" id="pull">拔除</button></div></div></div>`:''}
-function drawList(){const q=$('q').value.trim().toLowerCase(),w=+$('cv').value,st=$('cst').value,rk=$('rk').value,k=mul(cur);
+ $('strip').innerHTML=list(cur).map((y,i)=>`<button data-g="${i}" aria-pressed="${i===hole}" aria-label="第 ${i+1} 孔${y?'：'+esc(C.get(y[0]).m)+'・'+VER[y[1]]:'，空的'}">${y?pic(C.get(y[0]))+bdg(y[1]):`<span class="add">${i+1}</span>`}</button>`).join('');
+ $('now').innerHTML=c?`<div class="now">${pic(c)}<div><h3>${esc(c.m)}</h3><p class="mut">${RK[c.r]||'一般'}・${VER[x[1]]}・GS ${cardGS(x,CLS[S.job])}</p><p>${esc(fl(cfx(c,x[1],mul(cur))))}</p>${c.a?`<p>${esc(abil(c,x[1]))}</p>`:''}${vpick(x[1],v=>c.v.has(v))}<div class="row"><button class="btn" id="fill"${list(cur).every(Boolean)?' disabled':''}>用這張填滿空孔</button><button class="btn" id="same"${list(cur).filter(Boolean).length>1?'':' disabled'}>這個部位都改成這一級</button><button class="btn" id="pull">拔除</button></div><p id="dm" class="mut" aria-live="polite"></p></div></div>`:''}
+function drawList(){$('cv').innerHTML=vpick(LV,()=>true);const q=$('q').value.trim().toLowerCase(),w=LV,st=$('cst').value,rk=$('rk').value,k=mul(cur);
  const a=[...C.values()].filter(c=>c.s===kind(cur)&&(!rk||c.r===rk)&&(!st||(st==='*'?c.a:c.e.some(x=>x[0]===st)))).map(c=>{const v=pickVer(c,w);if(v==null)return null;const e=cfx(c,v,k);return{c,v,t:fl(e),z:st&&st!=='*'?e.filter(x=>x[0]===st).reduce((t,x)=>t+x[1],0):cardGS([c.i,v],CLS[S.job])}}).filter(o=>o&&(!q||(o.c.m+'卡片'+o.t+o.c.src+abil(o.c,o.v)).toLowerCase().includes(q))).sort((x,y)=>y.z-x.z||x.c.i-y.c.i);
  $('ls').innerHTML=`<p class="mut" style="margin-bottom:6px">${a.length} 張可插${SLOTS[cur]}，${st&&st!=='*'?`照${LABEL[st]}高到低`:'照目前職業的 GS 高到低'}</p>`+(a.length?`<div class="list">${a.slice(0,lim).map(({c,v,t})=>`<button class="it" data-c="${c.i}" data-v="${v}">${pic(c)}<span><b>${esc(c.m)}</b><span class="mut">${RK[c.r]||'一般'}・${VER[v]}・GS ${cardGS([c.i,v],CLS[S.job])}${c.src?'・'+esc(c.src):''}</span><span>${esc(t)}</span>${c.a?`<span class="mut">${esc(abil(c,v))}</span>`:''}</span></button>`).join('')}</div>`:'<p>沒有符合的卡片，換個版本或清掉篩選。</p>')+(a.length>lim?`<button class="btn" id="more">再顯示 40 張</button>`:'')}
+/* 一鍵改等級：沒有那一級的卡維持原樣 */
+let LV=int0(store('ro-card-ver')??5), BV=10, BS='';
+const inScope=s=>Object.keys(SLOTS).filter(k=>live(k)&&(!s||k===s)).flatMap(k=>list(k).map((x,i)=>[k,i,x]).filter(a=>a[2]));
+const plan=(s,v)=>{const a=inScope(s),no=a.filter(([,,x])=>!C.get(x[0]).v.has(v)),same=a.filter(([,,x])=>x[1]===v);return{go:a.filter(z=>!no.includes(z)&&!same.includes(z)),no,same}};
+function relevel(s,v){const{go,no,same}=plan(s,v),nm=[...new Set(no.map(([,,x])=>C.get(x[0]).m))];const m=`${s?SLOTS[s]+'的':''}卡片有 ${go.length} 張改成${VER[v]}`+(same.length?`，${same.length} 張本來就是`:'')+(no.length?`，${no.length} 張沒有這一級，維持原樣（${nm.slice(0,5).join('、')}${nm.length>5?' 等':''}）`:'')+'。';if(go.length)act(()=>go.forEach(([k,i,x])=>set(k,i,[x[0],v])),m);else draw(m);return m}
+function drawBulk(msg=''){const ss=Object.keys(SLOTS).filter(s=>inScope(s).length);if(BS&&!ss.includes(BS))BS='';const{go,no,same}=plan(BS,BV);
+ $('vb').innerHTML=`<label>要改哪裡<select id="vs">${opt([['','整套'],...ss.map(s=>[s,SLOTS[s]])],BS)}</select></label>${vpick(BV,()=>true)}<p>會改 <b>${go.length}</b> 張${same.length?`，${same.length} 張已經是這一級`:''}${no.length?`，${no.length} 張沒有這一級、維持原樣`:''}。</p><button class="btn go" id="vgo"${go.length?'':' disabled'}>改成${VER[BV]}</button><p class="mut" aria-live="polite">${esc(msg)}</p>`}
 const goHole=i=>{hole=i;drawDlg();$('strip').children[i].focus()};
 /* ---------- 換裝備 ---------- */
 const int=(x,m)=>Math.max(0,Math.min(m,Math.trunc(+x)||0)), rd=(n,d)=>+n.toFixed(d);
@@ -246,7 +267,7 @@ function decGear(r,o){let pe=[0,0,0,0],pa=[];o.eq={};for(const k of EK){if(!r(1)
  if(r(1)){const id=Array.from({length:r(5)},()=>String.fromCharCode(r(7))).join('');o.pet={id,lv:r(2),lap:r(3),acc:r(1)}}
  o.ex={};if(r(1))o.ex.cdx=r(10)/100;if(r(1))o.ex.mer=r(20);if(r(1))o.ex.real=r(24)}
 /* ---------- 載入外部資料時逐項檢查 ---------- */
-function clean(o){const r={m:[0,1,2].includes(o?.m)?o.m:0,job:JL.includes(o?.job)?o.job:'knight',sex:o?.sex==='f'?'f':'m',eq:cleanGear(o?.eq),c:{}};if(o?.pet&&PETS.has(o.pet.id))r.pet={id:o.pet.id,lv:int(o.pet.lv,2),lap:Math.max(1,int(o.pet.lap,6)),acc:o.pet.acc&&PETS.get(o.pet.id).a?1:0};{const x={cdx:rd(lim2(o?.ex?.cdx,10),2),mer:int(o?.ex?.mer,1e6),real:int(o?.ex?.real,1e7)};if(x.cdx||x.mer||x.real)r.ex=x}if(o?.demo)r.demo=1;for(const s in SLOTS){const a=o?.c?.[s];if(!Array.isArray(a))continue;const b=Array.from({length:CAP(s)},(_,i)=>{const x=a[i],c=Array.isArray(x)&&C.get(x[0]);return c&&c.s===kind(s)&&c.v.has(x[1])?[c.i,x[1]]:null});if(b.some(Boolean))r.c[s]=b}return r}
+function clean(o){const r={m:[0,1,2].includes(o?.m)?o.m:0,job:JL.includes(o?.job)?o.job:'knight',sex:o?.sex==='f'?'f':'m',eq:cleanGear(o?.eq),c:{}};if(o?.pet&&PETS.has(o.pet.id))r.pet={id:o.pet.id,lv:int(o.pet.lv,2),lap:Math.max(1,int(o.pet.lap,6)),acc:o.pet.acc&&PETS.get(o.pet.id).a?1:0};{const x={cdx:rd(lim2(o?.ex?.cdx,10),2),mer:int(o?.ex?.mer,1e6),real:int(o?.ex?.real,1e7)};if(x.cdx||x.mer||x.real)r.ex=x}if(o?.demo)r.demo=1;for(const s in SLOTS){const a=o?.c?.[s];if(!Array.isArray(a))continue;const b=Array.from({length:CAP(s)},(_,i)=>{let x=a[i];const c=Array.isArray(x)&&C.get(x[0]);if(c&&x[1]>20&&x[1]<23&&!c.v.has(x[1]))x=[x[0],20];return c&&c.s===kind(s)&&c.v.has(x[1])?[c.i,x[1]]:null});if(b.some(Boolean))r.c[s]=b}return r}
 /* 分享代碼：K1 開頭＋位元打包。存卡片編號而不是清單順序，遊戲更新後仍對得到卡；發布後 JL 與 SLOTS 的順序只能往後加。
    每孔：0 空／1 有卡 → 1 跟前一張完全相同／0 → 編號（1+12 位元：4001 起；0+19 位元：其他）→ 版本（1 同前一張／0+5 位元）。最前面 12 位元是檢查碼 */
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -260,7 +281,11 @@ function dec(t){t=t.replace(/\s+/g,'');if(!t.startsWith('K1'))throw 0;
  const o={m:r(2),job:JL[r(6)],sex:r(1)?'f':'m',c:{}};for(const s in SLOTS)if(r(1))o.c[s]=Array.from({length:CAP(s)},()=>{if(!r(1))return null;if(!r(1)){id=r(1)?r(12)+4001:r(19);if(!r(1))ver=r(5)}return[id,ver]});decGear(r,o);return clean(o)}
 function drawSaves(){$('svs').innerHTML=saves.map((x,i)=>`<div class="sv"><b>${esc(x.n)}</b><button class="btn" data-lo="${i}">載入</button><button class="btn" data-de="${i}">刪除</button></div>`).join('')||'<p class="mut">存在這個瀏覽器裡。換裝置時用分享代碼搬過去。</p>'}
 /* ---------- 事件 ---------- */
-$('cv').innerHTML=opt(VER.map((v,i)=>[i,v]),store('ro-card-ver')??5);
+$('vopen').onclick=()=>{drawBulk();$('vd').showModal();document.body.style.overflow='hidden'};
+$('vb').onclick=e=>{if(vclick(e,'vb',v=>{BV=v;drawBulk()}))return;if(e.target.id==='vgo'){drawBulk(relevel(BS,BV));$('vclose').focus()}};
+$('vb').onchange=e=>{if(e.target.id==='vs'){BS=e.target.value;drawBulk();$('vs').focus()}};
+$('vclose').onclick=()=>$('vd').close();$('vd').onclick=e=>{if(e.target===$('vd'))$('vd').close()};$('vd').onclose=()=>{document.body.style.overflow='';$('vopen').focus({preventScroll:true})};
+$('cv').onclick=e=>vclick(e,'cv',v=>{LV=v;store('ro-card-ver',v);lim=40;drawList()});
 $('mode').onchange=e=>{const m=+e.target.value,was=shown0();act(()=>S.m=m);const h=hid(was);if(h)draw(h)};
 $('job').innerHTML=JOBS.map(([n,,o])=>`<optgroup label="${n}">${opt(Object.entries(o))}</optgroup>`).join('');for(const k of['job','sex'])$(k).onchange=e=>{const v=e.target.value;act(()=>S[k]=v)};
 const figRo=new ResizeObserver(fitSpr);figRo.observe($('fig'));
@@ -284,10 +309,9 @@ $('ot').onchange=e=>{const t=e.target,v=t.value,f={xc:['cdx',10],xm:['mer',1e6],
 
 $('strip').onclick=e=>{const b=e.target.closest('[data-g]');if(b)goHole(+b.dataset.g)};
 $('all').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const c=C.get(+b.dataset.m),ss=Object.keys(SLOTS).filter(s=>live(s)&&holes(s)&&kind(s)===c.s);if(!ss.length){draw(c.s==='shield'?`${c.m}要插在盾牌，請先把武器類型改成「單手武器＋盾牌」。`:`${c.m}的部位目前穿的裝備不能插卡，請先換一件。`);scrollTo({top:0});return}const s=ss.find(s=>list(s).includes(null))||ss[0];openDlg(s,Math.max(0,list(s).indexOf(null)),c.m)};
-$('now').onclick=e=>{if(e.target.id==='pull'){act(()=>set(cur,hole,null));goHole(hole)}if(e.target.id==='fill'){const x=at(cur,hole);act(()=>{list(cur).forEach((y,i)=>{if(!y)set(cur,i,[...x])})});goHole(hole)}};
-$('now').onchange=e=>{if(e.target.id==='hv'){act(()=>set(cur,hole,[at(cur,hole)[0],+e.target.value]));drawDlg();$('hv').focus()}};
+$('now').onclick=e=>{if(vclick(e,'now',v=>{act(()=>set(cur,hole,[at(cur,hole)[0],v]));drawDlg()}))return;if(e.target.id==='same'){const m=relevel(cur,at(cur,hole)[1]);goHole(hole);$('dm').textContent=m}if(e.target.id==='pull'){act(()=>set(cur,hole,null));goHole(hole)}if(e.target.id==='fill'){const x=at(cur,hole);act(()=>{list(cur).forEach((y,i)=>{if(!y)set(cur,i,[...x])})});goHole(hole)}};
 $('ls').onclick=e=>{const b=e.target.closest('[data-c]');if(e.target.id==='more'){lim+=40;const y=$('dl').scrollTop;drawList();$('dl').scrollTop=y;return}if(!b)return;const was=at(cur,hole);act(()=>set(cur,hole,[+b.dataset.c,+b.dataset.v]));const n=list(cur).indexOf(null);if(was||n<0)$('dlg').close();else{const y=$('dl').scrollTop;hole=n;drawDlg();$('dl').scrollTop=y}};
-for(const i of['q','cv','cst','rk'])$(i).oninput=()=>{lim=40;if(i==='cv')store('ro-card-ver',+$('cv').value);drawList();$('dl').scrollTop=0};
+for(const i of['q','cst','rk'])$(i).oninput=()=>{lim=40;drawList();$('dl').scrollTop=0};
 $('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('dlg').onclose=()=>{document.body.style.overflow='';$('bw').querySelector(`[data-s="${cur}"][data-h="${hole}"]`)?.focus({preventScroll:true})};
 $('save').onclick=()=>{const n=$('nm').value.trim()||'未命名配置',i=saves.findIndex(x=>x.n===n),x={n,s:JSON.parse(JSON.stringify({...S,demo:undefined}))};if(i<0)saves.push(x);else saves[i]=x;store('ro-card-saves',saves);$('sm').textContent=`已${i<0?'儲存':'更新'}「${n}」。`;$('nm').value='';drawSaves()};

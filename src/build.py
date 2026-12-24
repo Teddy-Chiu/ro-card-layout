@@ -19,9 +19,9 @@ engine=swap('\n'.join(lines('const lim2=','function calc(')),("bare=()=>!S.eq.sh
 ui='\n'.join([one('const ikey='),one('const opt='),one('const has='),one('const XK='),one('const num1=')])
 ML=json.loads(re.search(r'const ML=(\[\[.*?\]\]);',src)[1]);cards=[]
 for i,m,s,r,e,mu,rd,g,ab,sr,x in data('cards'):
-    ver=[]
+    ver=[]  # 副本 +N：首領級（x=1）到 +5，小王級（x=2）遊戲只開到 +3
     for v in range(23):
-        ok=bool(x) if v>17 else bool(rd) if v>10 else rd!=2 and ML[mu][v]>0
+        ok=x==1 or x==2 and v<21 if v>17 else bool(rd) if v>10 else rd!=2 and ML[mu][v]>0
         sc=[z[v] for z in g if v<len(z) and z[v] is not None]
         if ok and sc:ver.append(v)
     assert ver,i
